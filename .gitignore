@@ -1,0 +1,13 @@
+.env*
+*.db*
+*.sqlite*
+*.log
+*.csv
+!site/data/*/counts.csv
+__pycache__/
+node_modules/
+.cache/
+.local/
+.wrangler/
+.dev.vars*
+.DS_Store

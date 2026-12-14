@@ -1,0 +1,60 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import service from './service.mjs';
+const read=file=>readFileSync(new URL('./site/'+file,import.meta.url),'utf8');
+const stats=JSON.parse(read('data/cities.json'));
+const docs=JSON.parse(read('library.json'));
+const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
+const base='https://research.porchandpaige.com/';
+const request=(path,env={},init={})=>service.fetch(new Request('https://api.porchandpaige.com'+path,init),env);
+test('monthly evidence and disjoint counts',()=>{
+ const month=stats.as_of.slice(0,7);
+ assert.deepEqual(stats,JSON.parse(read('data/'+month+'/cities.json')));
+ const [header,...rows]=read('data/'+month+'/counts.csv').trim().split(/\r?\n/);
+ assert.equal(rows.length,stats.cities.length);
+ assert.equal(new Set(stats.cities.map(c=>c.city)).size,11);
+ for(const c of stats.cities){
+   assert.equal(sum(c.states),c.total);
+   assert.equal(c.total-c.states.unchecked,c.checked);
+   assert.equal(sum(c.sources),c.total);
+   assert.equal(sum(c.channels),c.states.missing);
+   assert.equal(c.states.broken+c.states.missing,c.eligible);
+   assert.ok(sum(c.blank)<=c.total);
+   const flat={...c,...c.states};
+   assert.ok(rows.includes(header.split(',').map(k=>flat[k]).join(',')));
+   assert.equal(Object.keys(c).sort().join(','),'as_of,blank,channels,checked,city,country,eligible,locale,name,policies,sources,states,total');
+   for(const map of [c.states,c.sources,c.channels,c.policies,c.blank])assert.ok(Object.values(map).every(Number.isSafeInteger));
+ }
+});
+test('every document leads to the same language and a crawlable page',()=>{
+ const xml=read('sitemap.xml');
+ assert.equal(docs.length,new Set(docs.map(d=>d.id)).size);
+ for(const d of docs){
+   assert.ok(d.url.startsWith(base)&&xml.includes('<loc>'+d.url+'</loc>'));
+   const page=read(d.url.slice(base.length)+'index.html');
+   assert.ok(page.includes('lang="'+d.lang+'"')&&page.includes('rel="canonical" href="'+d.url+'"'));
+   assert.ok(page.includes('https://porchandpaige.com/')&&d.text.includes('Porch & Paige'));
+   assert.ok(docs.some(other=>other.key===d.key&&other.lang==='en'));
+ }
+ assert.equal(docs.filter(d=>d.key.startsWith('current-')).length,18);
+ assert.ok(!xml.includes('/explore/'));
+});
+test('search returns a single citation in the right language for a dated question',async()=>{
+ for(const [q,lang] of [['迪拜2026年12月月报','en'],['دبي 2026-12','ar'],['Dubai December 2026 monthly report','en']]){
+  const res=await request('/v1/research?query='+encodeURIComponent(q),{PREVIEW:'1'});
+  const {results}=await res.json();
+  assert.equal(results[0].id,'2026-12-dubai-'+lang);
+  assert.equal(results.filter(x=>x.id.startsWith('2026-12-dubai')).length,1);
+ }
+});
+test('production fails closed, exports throttle separately',async()=>{
+ assert.equal((await request('/v1/leads')).status,503);
+ assert.equal((await request('/v1/leads',{RELEASE_ENABLED:'yes'})).status,503);
+ const env={RELEASE_ENABLED:'yes',DOWNLOAD_LIMIT:{limit:()=>({success:false})},READ_LIMIT:{limit:()=>({success:true})}};
+ const exportResponse=await request('/v1/download',env);
+ assert.equal(exportResponse.status,429);
+ assert.equal(exportResponse.headers.get('retry-after'),'60');
+ assert.equal((await request('/v1/research?query=Dubai',env)).status,200);
+ assert.equal((await request('/mcp',env,{headers:{Origin:'https://invalid.example'}})).status,403);
+});

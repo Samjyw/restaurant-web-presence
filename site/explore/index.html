@@ -1,0 +1,29 @@
+<!doctype html><html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Restaurant Web Presence by Porch &amp; Paige</title>
+<meta name="description" content="Free, read-only access to Restaurant Web Presence by Porch &amp; Paige."><link rel="canonical" href="https://research.porchandpaige.com/explore/">
+<link rel="stylesheet" href="/style.css"><link rel="icon" href="/mark.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-12-14T18:55:49Z","description":"Free, read-only access to Restaurant Web Presence by Porch & Paige.","inLanguage":"en","name":"Explore","publisher":{"@id":"https://porchandpaige.com/#organization","@type":"Organization","name":"Porch & Paige","url":"https://porchandpaige.com/"},"url":"https://research.porchandpaige.com/explore/"}</script></head><body>
+<header dir="ltr"><a class="brand" href="/"><img alt="" src="/mark.svg" width="36" height="36"><span>Restaurant Web Presence<small>BY PORCH &amp; PAIGE</small></span></a>
+<nav><a  href="/">Research</a><a aria-current=page href="/explore/">Explore</a><a  href="/methodology/">Method</a><a  href="/developers/">API & MCP</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></nav></header>
+<main><section class="explore"><div class="kicker">OPEN DATA &nbsp; / &nbsp; RESTAURANTS</div><h1>Explore listings</h1><p id="hint">Choose your filters, then search. No account or API key required.</p>
+<form id="filters">
+<div class="grid"><label>Geography<select name="region" id="region"><option value="all">All covered cities</option><option value="US">United States</option><option value="AE">United Arab Emirates</option><option value="SA">Saudi Arabia</option><option value="IT">Italy</option><option value="BR">Brazil</option><option value="pick">Choose cities…</option></select></label>
+<label>Cuisine<input name="cuisine" placeholder="e.g. Italian" maxlength="60"></label>
+<label>Website status<select name="website"><option value="">All candidates</option><option value="missing">No site identified</option><option value="broken">Failed site</option></select></label>
+<label>Limit per city<input name="limit_per_city" type="number" min="1" max="500" placeholder="No limit"></label></div>
+<div id="citylist" hidden></div>
+<div class="opts"><b>Must have</b><label><input type="checkbox" name="has_instagram"> Instagram</label><label><input type="checkbox" name="has_facebook"> Facebook</label><label><input type="checkbox" name="has_phone"> Public phone</label></div>
+<details><summary>Dates, columns &amp; page size</summary>
+<div class="grid"><label>Time filter<select name="event"><option value="checked_since">Checked since</option><option value="new_since">New since</option><option value="relisted_since">Relisted since</option></select></label><label>Time range<select name="time"><option value="">Any time</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Choose date</option></select></label><label>From (UTC)<input type="date" name="start"></label><label>Rows per page<select name="limit"><option>10</option><option>5</option><option>20</option><option>50</option><option>100</option></select></label></div>
+<div class="opts" id="columns"><b>Show</b></div></details>
+<div class="actions"><button class="btn" type="submit">Search leads &nbsp; ↗</button><button type="button" data-act="share">Copy link</button><button type="reset">Reset</button></div>
+</form><p id="msg" role="status" aria-live="polite">No search yet. Results are ordered by most recent check.</p>
+<section id="output" hidden>
+<div class="opts"><button data-act="api">Copy API URL</button><button data-act="prompt">Copy AI prompt</button><button data-act="json">View JSON</button><button data-act="export">Export ↓</button></div>
+<div class="opts" id="download" hidden><select id="range" aria-label="Download scope"></select><select hidden id="whole" aria-label="Download city"></select><select id="format" aria-label="Format"><option>CSV</option><option>JSON</option></select><button data-act="save" class="btn">Download</button></div>
+<pre id="raw" hidden></pre><div class="scroll"><table id="results"></table></div>
+<div class="actions"><button id="back" data-act="back">← Previous</button><span id="page"></span><button id="next" data-act="next">Next →</button></div><p id="coverage"></p></section>
+<p>Listings reflect the last recorded check. Verify the current situation before relying on a result. <a href="/methodology/">Read the method ↗</a></p></section>
+<script src="/app.js" defer></script>
+</main><footer dir="ltr"><span>Restaurant Web Presence by <a href="https://porchandpaige.com/">Porch &amp; Paige ↗</a></span><a href="/methodology/#sources">Sources &amp; corrections</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></footer></body></html>

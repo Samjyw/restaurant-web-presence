@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://research.porchandpaige.com/sitemap.xml

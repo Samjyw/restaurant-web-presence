@@ -1,0 +1,19 @@
+<!doctype html><html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developers · Restaurant Web Presence by Porch &amp; Paige</title>
+<meta name="description" content="Free, read-only access to Restaurant Web Presence by Porch &amp; Paige."><link rel="canonical" href="https://research.porchandpaige.com/developers/">
+<link rel="stylesheet" href="/style.css"><link rel="icon" href="/mark.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-12-14T18:55:49Z","description":"Free, read-only access to Restaurant Web Presence by Porch & Paige.","inLanguage":"en","name":"Developers","publisher":{"@id":"https://porchandpaige.com/#organization","@type":"Organization","name":"Porch & Paige","url":"https://porchandpaige.com/"},"url":"https://research.porchandpaige.com/developers/"}</script></head><body>
+<header dir="ltr"><a class="brand" href="/"><img alt="" src="/mark.svg" width="36" height="36"><span>Restaurant Web Presence<small>BY PORCH &amp; PAIGE</small></span></a>
+<nav><a  href="/">Research</a><a  href="/explore/">Explore</a><a  href="/methodology/">Method</a><a aria-current=page href="/developers/">API & MCP</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></nav></header>
+<main><article><div class="kicker">DEVELOPER GUIDE / V1</div><h1>Connect your tools</h1>
+<p>Start with a <a href="/explore/?region=US&amp;website=broken&amp;limit_per_city=5">four-city example</a>. Run a search, then copy its API URL or AI prompt.</p>
+<h2>Read-only HTTP API</h2><p>Free access. No account or API key. The service can rate-limit requests. Respect Retry-After.</p>
+<pre id="sample"></pre>
+<p>Use <code>/v1/cities</code> for coverage, <code>/v1/stats?city=dubai</code> for the full sample and <code>/v1/leads</code> for current listings. Pass the same filters and the returned <code>next_cursor</code> to resume for up to 30 minutes. The original order is held while eligibility and details are rechecked.</p>
+<h2>Remote MCP</h2><p>Use Streamable HTTP and no sign-in. Review the read-only tools before connecting. Client accounts and workspace permissions vary.</p><pre id="connect"></pre>
+<p>Claude users can add the URL in Connectors. On ChatGPT web, look for Add custom MCP server in Plugins if permitted. In VS Code, use MCP: Add Server → HTTP. For Cursor, use a remote URL in mcp.json.</p>
+<p>Try “Show up to five restaurants per covered US city with a failed website. Give the last check and the source.” For research, try “Find the Dubai monthly report and give the denominator for missing websites.”</p>
+<h2>Source and scope</h2><p>Preserve the original source and verification notes. A search describes our sample, not an entire market. <a href="/methodology/">Read the definitions</a>.</p></article>
+<script src="/app.js" defer></script>
+</main><footer dir="ltr"><span>Restaurant Web Presence by <a href="https://porchandpaige.com/">Porch &amp; Paige ↗</a></span><a href="/methodology/#sources">Sources &amp; corrections</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></footer></body></html>

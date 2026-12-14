@@ -1,0 +1,10 @@
+<article><div class="kicker">DEVELOPER GUIDE / V1</div><h1>Connect your tools</h1>
+<p>Start with a <a href="/explore/?region=US&amp;website=broken&amp;limit_per_city=5">four-city example</a>. Run a search, then copy its API URL or AI prompt.</p>
+<h2>Read-only HTTP API</h2><p>Free access. No account or API key. The service can rate-limit requests. Respect Retry-After.</p>
+<pre id="sample"></pre>
+<p>Use <code>/v1/cities</code> for coverage, <code>/v1/stats?city=dubai</code> for the full sample and <code>/v1/leads</code> for current listings. Pass the same filters and the returned <code>next_cursor</code> to resume for up to 30 minutes. The original order is held while eligibility and details are rechecked.</p>
+<h2>Remote MCP</h2><p>Use Streamable HTTP and no sign-in. Review the read-only tools before connecting. Client accounts and workspace permissions vary.</p><pre id="connect"></pre>
+<p>Claude users can add the URL in Connectors. On ChatGPT web, look for Add custom MCP server in Plugins if permitted. In VS Code, use MCP: Add Server → HTTP. For Cursor, use a remote URL in mcp.json.</p>
+<p>Try “Show up to five restaurants per covered US city with a failed website. Give the last check and the source.” For research, try “Find the Dubai monthly report and give the denominator for missing websites.”</p>
+<h2>Source and scope</h2><p>Preserve the original source and verification notes. A search describes our sample, not an entire market. <a href="/methodology/">Read the definitions</a>.</p></article>
+<script src="/app.js" defer></script>
