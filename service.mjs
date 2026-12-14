@@ -52,7 +52,7 @@ function listingWhere(a,places,now){
    if(a[k]!==undefined){check(['true','false'].includes(String(a[k])),'Expected true or false');clauses.push(col+'=?');args.push(Number(String(a[k])==='true'))}
  }
  for(const [k,col] of Object.entries({new_since:'added',relisted_since:'relisted',checked_since:'checked'})){
-  if(a[k]){clauses.push(col+'>=?');args.push(since(a[k],now))}
+   if(a[k]){clauses.push('julianday('+col+')>=julianday(?)');args.push(since(a[k],now))}
  }
  return {sql:clauses.join(' AND '),args}
 }
@@ -100,12 +100,14 @@ async function query(db,a,src,now,exporting){
 }
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q,'Enter a research topic');
- const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa)\b/.test(q)?'pt-BR':'en';
+ const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
  const aliases={'迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const cities=[...new Set(documents.filter(d=>d.key.startsWith('current-')).map(d=>d.key.slice(8)))];
  const place=cities.filter(city=>(' '+words(q).join(' ')+' ').includes(' '+city.replaceAll('-',' ')+' ')||Object.keys(aliases).some(k=>aliases[k]===city&&q.includes(k)));
  const date=q.match(/(20\d\d)[年\-\/](\d{1,2})/);
- const month=date&&date[1]+'-'+date[2].padStart(2,'0');
+ const months=['january gennaio janeiro يناير','february febbraio fevereiro فبراير','march marzo março مارس','april aprile abril أبريل','may maggio maio مايو','june giugno junho يونيو','july luglio julho يوليو','august agosto أغسطس','september settembre setembro سبتمبر','october ottobre outubro أكتوبر','november novembre novembro نوفمبر','december dicembre dezembro ديسمبر'];
+ const year=q.match(/20\d\d/),mi=months.findIndex(s=>words(s).some(w=>words(q).includes(w)));
+ const month=date?date[1]+'-'+date[2].padStart(2,'0'):year&&mi>=0?year[0]+'-'+String(mi+1).padStart(2,'0'):null;
  const report=month||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
  const terms=words(q.replace(/数据质量|研究方法|方法论/g,' methodology ')).filter(x=>x.length>1);
  const ranked=documents.map(d=>{
@@ -125,7 +127,7 @@ function research(a){
 }
 async function call(name,a,env,origin,exporting=false){
  const db=env.DB,now=Date.now();
- const src={publisher:'Porch & Paige',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',preview:env.PREVIEW==='1'};
+ const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',preview:env.PREVIEW==='1'};
  switch(name){
   case 'search':return research(a);
   case 'fetch':{

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the relevant city report with its language, cutoff, sample and URL. Use the commit when reproducing a result."
+title: "Restaurant Web Presence"
+type: dataset
+authors:
+  - name: "Porch & Paige"
+    website: "https://porchandpaige.com/"
+repository-code: "https://github.com/Samjyw/restaurant-web-presence"
+abstract: "Monthly city-level observations of restaurant website coverage, directory completeness and online channels."
+keywords:
+  - restaurants
+  - websites
+  - directories
+  - data quality

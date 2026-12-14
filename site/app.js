@@ -41,7 +41,7 @@ async function start(){
  let current=null,applied,share,stack=[],busy=false,dirty=false;
  form.addEventListener('change',show);
  form.addEventListener('input',()=>{dirty=true;if(current){$('output').hidden=true;notify('Filters changed. Search again to apply them.')}});
- form.addEventListener('reset',()=>{setTimeout(show);$('output').hidden=true;current=null;dirty=false;history.replaceState(null,'',location.pathname);notify('Filters cleared.')});
+ form.addEventListener('reset',()=>{setTimeout(show);$('output').hidden=true;current=null;dirty=true;history.replaceState(null,'',location.pathname);notify('Filters cleared.')});
  function extract(){
   const data=new FormData(form),r=data.get('region');
   let args={limit:data.get('limit')};
