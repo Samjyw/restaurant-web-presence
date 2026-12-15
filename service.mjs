@@ -1,4 +1,5 @@
 import documents from "./site/library.json" with {type:"json"};
+import texts from "./site/licenses/terms.json" with {type:"json"};
 const label='Restaurant Web Presence by Porch & Paige';
 const base='https://research.porchandpaige.com';
 const notices={credits:'© OpenStreetMap contributors (ODbL) · Overture Maps Foundation, Places',terms:base+'/licenses/',files:['NOTICE.txt','ODbL-1.0.txt','CDLA-Permissive-2.0.txt','Apache-2.0.txt','Foursquare-NOTICE.txt'].map(f=>base+'/licenses/'+f)};
@@ -39,8 +40,26 @@ async function coverage(db,a){
  if(!selected.length)fail('No coverage for this location',404);
  return {selected,unavailable}
 }
-function fields(body,include){
+function collectTerms(data,src){
+ if(src.preview)return;
+ const sources=data.sources;
+ if(!Array.isArray(sources)||!sources.length)fail('Source review required',503);
+ const required=new Set(['NOTICE.txt']);
+ for(const s of sources){
+   const fs=s.contributors?.some(x=>String(x).toLowerCase()==='foursquare');
+   const expected=s.provider==='OpenStreetMap'?['ODbL-1.0.txt']:s.provider==='Overture Places'?['CDLA-Permissive-2.0.txt',...(fs?['Apache-2.0.txt','Foursquare-NOTICE.txt']:[])]:[];
+   if(!expected.length||!s.record||!Array.isArray(s.contributors)||!s.contributors.length||!Array.isArray(s.terms)||!expected.every(f=>s.terms.includes(f))||s.terms.some(f=>!expected.includes(f)))fail('Source review required',503);
+   for(const f of expected)required.add(f);
+ }
+ src.licence_texts??={};
+ for(const f of required){
+  if(!texts[f])fail('Terms unavailable',503);
+  src.licence_texts[f]=texts[f]
+ }
+}
+function fields(body,include,src){
  const data=JSON.parse(body);
+ collectTerms(data,src);
  for(const k of optional)if(!include.includes(k)&&!include.includes('all'))delete data[k];
  return data
 }
@@ -92,7 +111,7 @@ async function query(db,a,src,now,exporting){
    const slice=ids.slice(pos,pos+Math.min(400,target-entries.length));pos+=slice.length;
    const values=await all(db,'SELECT id,body FROM leads WHERE id IN (SELECT value FROM json_each(?)) AND '+sql,[JSON.stringify(slice),...args]);
    const map=new Map(values.map(x=>[x.id,x.body]));
-   for(const id of slice)if(map.has(id))entries.push(fields(map.get(id),range==='city'?['all']:include));
+   for(const id of slice)if(map.has(id))entries.push(fields(map.get(id),range==='city'?['all']:include,src));
  }
  return {source:src,cities:places,as_of:selected.map(c=>c.as_of).sort()[0],unavailable,counts,
   matched:Object.values(counts).reduce((a,b)=>a+b,0),selected:ids.length,returned:entries.length,
@@ -143,7 +162,7 @@ async function call(name,a,env,origin,exporting=false){
   case 'get_lead':{
    const row=await db.prepare('SELECT body FROM leads WHERE id=? AND expires>?').bind(String(a.id||''),new Date(now).toISOString().slice(0,19)+'Z').first();
    if(!row)fail('Listing unavailable',404);
-   return {source:src,result:JSON.parse(row.body)}
+   return {source:src,result:fields(row.body,['all'],src)}
   }
   case 'get_download':{
    check(a.city&&!a.city.includes(','),'Choose a city');const {selected}=await coverage(db,a);
@@ -153,8 +172,9 @@ async function call(name,a,env,origin,exporting=false){
   default:fail('Unknown tool',404);
  }
 }
-function csv(rows){
+function csv(rows,licences){
  rows=rows.map(row=>({...row,credits:notices.credits,terms:notices.terms}));
+ if(rows.length&&licences)Object.assign(rows[0],licences);
  const keys=rows.length?Object.keys(rows[0]):['id','name','city'];
  function cell(x){
   let s=typeof x==='object'&&x?JSON.stringify(x):String(x??'');
@@ -214,7 +234,7 @@ export default {
      h['Content-Disposition']='attachment; filename="restaurant-web-presence-'+(a.range||'results')+'.'+(json?'json':'csv')+'"';
      h['Content-Type']=json?'application/json':'text/csv; charset=utf-8';
      h['X-Returned']=String(data.returned);h['Access-Control-Expose-Headers']='X-Returned';
-     return new Response(json?JSON.stringify(data):csv(data.results),{headers:h})
+     return new Response(json?JSON.stringify(data):csv(data.results,data.source.licence_texts),{headers:h})
    }
    return Response.json(data,{headers:h})
   }catch(e){

@@ -51,6 +51,8 @@ Connect a local MCP client to `http://127.0.0.1:4182/mcp` without a key. Call `l
 
 ## Attribution and corrections
 
+For release-mode listing responses, retain the `source.licence_texts` object with the data. CSV exports carry file-level notices in additional columns on the first record. Use a CSV parser that supports quoted multiline fields. Keep those notices when splitting or sorting an export. Local development fixtures do not carry release clearance.
+
 See the [source notices and changes](site/licenses/NOTICE.txt), [ODbL 1.0](site/licenses/ODbL-1.0.txt), [CDLA Permissive 2.0](site/licenses/CDLA-Permissive-2.0.txt), [Apache 2.0](site/licenses/Apache-2.0.txt) and [Foursquare notice](site/licenses/Foursquare-NOTICE.txt). A source licence applies only to its relevant components. The staging repository contains aggregates only.
 
 Sources include [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Overture Maps Foundation Places and its upstream providers](https://docs.overturemaps.org/attribution/#places). Upstream terms apply independently. This preview grants no blanket redistribution licence. Contact [Porch & Paige](https://porchandpaige.com/) privately with a city and record ID for corrections. Keep contact details out of public issues.

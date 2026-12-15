@@ -19,6 +19,28 @@ test('source terms stay accessible in documentation and API metadata',async()=>{
  assert.match(page,/OpenStreetMap contributors/);
 });
 const docs=JSON.parse(read('library.json'));
+test('release requires traceability and bundles actual terms even for narrow fields',async()=>{
+ const source={provider:'Overture Places',record:'test',contributors:['Foursquare','Overture'],terms:['CDLA-Permissive-2.0.txt']};
+ const data={id:'test',city:'dubai',name:'Test',sources:[source]};
+ const DB={prepare(sql){return {bind(){return this},first(){return {body:JSON.stringify(data)}},all(){
+   if(sql.includes('FROM manifests'))return {results:stats.cities.map(c=>({body:JSON.stringify(c)}))};
+   return {results:[{id:'test',city:'dubai',body:JSON.stringify(data)}]}
+ }}}};
+ const env={DB,RELEASE_ENABLED:'yes',READ_LIMIT:{limit:()=>({success:true})},DOWNLOAD_LIMIT:{limit:()=>({success:true})}};
+ assert.equal((await request('/v1/leads/test',env)).status,503);
+ assert.equal((await request('/v1/download?city=dubai',env)).status,503);
+ source.terms.push('Apache-2.0.txt','Foursquare-NOTICE.txt');
+ const output=await (await request('/v1/leads?city=dubai',env)).json();
+ assert.equal(output.results[0].sources,undefined);
+ const csv=await (await request('/v1/download?city=dubai',env)).text();
+ for(const f of ['NOTICE.txt',...source.terms]){
+   const actual=read('licenses/'+f).replaceAll('\r\n','\n');
+   assert.equal(output.source.licence_texts[f],actual);
+   assert.ok(csv.includes(actual.replaceAll('"','""')));
+ }
+ delete data.sources;
+ assert.equal((await request('/v1/leads?city=dubai',env)).status,503);
+});
 const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
 const base='https://research.porchandpaige.com/';
 const request=(path,env={},init={})=>service.fetch(new Request('https://api.porchandpaige.com'+path,init),env);
