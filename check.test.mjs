@@ -11,8 +11,8 @@ test('source terms stay accessible in documentation and API metadata',async()=>{
  const {source}=await response.json();
  assert.equal(source.notices.files.length,5);
  for(const file of source.notices.files){
-  const path=new URL(file).pathname;
-  assert.ok(read(path.slice(1)).length>1000);
+  const path=new URL(file).pathname.split('/').at(-1);
+  assert.ok(read('licenses/'+path).length>1000);
   assert.ok(html.includes(path)&&page.includes(path));
  }
  assert.match(html,/Foursquare Labs/);
@@ -42,7 +42,7 @@ test('release requires traceability and bundles actual terms even for narrow fie
  assert.equal((await request('/v1/leads?city=dubai',env)).status,503);
 });
 const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
-const base='https://research.porchandpaige.com/';
+const base='https://samjyw.github.io/restaurant-web-presence/';
 const request=(path,env={},init={})=>service.fetch(new Request('https://api.porchandpaige.com'+path,init),env);
 test('monthly evidence and disjoint counts',()=>{
  const month=stats.as_of.slice(0,7);

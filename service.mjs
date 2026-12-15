@@ -1,7 +1,8 @@
 import documents from "./site/library.json" with {type:"json"};
 import texts from "./site/licenses/terms.json" with {type:"json"};
 const label='Restaurant Web Presence by Porch & Paige';
-const base='https://research.porchandpaige.com';
+const base='https://samjyw.github.io/restaurant-web-presence';
+const researchTools=new Set(['list_cities','get_city_stats','search','fetch']);
 const notices={credits:'© OpenStreetMap contributors (ODbL) · Overture Maps Foundation, Places',terms:base+'/licenses/',files:['NOTICE.txt','ODbL-1.0.txt','CDLA-Permissive-2.0.txt','Apache-2.0.txt','Foursquare-NOTICE.txt'].map(f=>base+'/licenses/'+f)};
 const optional=['address','phone','instagram','facebook','ordering_urls','sources'];
 const choices=['city','cities','country','scope','cuisine','website','has_phone','has_instagram','has_facebook','new_since','relisted_since','checked_since','include','limit_per_city','limit','cursor','format','range'];
@@ -146,8 +147,9 @@ function research(a){
  })}
 }
 async function call(name,a,env,origin,exporting=false){
+ if(env.RESEARCH_ONLY==='yes'&&!researchTools.has(name))fail('This edition contains only research and statistics.',404);
  const db=env.DB,now=Date.now();
- const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',notices,preview:env.PREVIEW==='1'};
+ const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',notices,preview:env.PREVIEW==='1'&&env.RESEARCH_ONLY!=='yes'};
  switch(name){
   case 'search':return research(a);
   case 'fetch':{
@@ -196,7 +198,7 @@ async function mcp(req,env,origin){
  if(id===undefined)return new Response(null,{status:202});
  let result;
  if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'0.1.0'}};
- else if(method==='tools/list')result={tools};
+ else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?tools.filter(t=>researchTools.has(t.name)):tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){
   try{
@@ -211,7 +213,7 @@ export default {
   const u=new URL(req.url),path=u.pathname,o=req.headers.get('origin');
   const h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type, MCP-Protocol-Version','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'};
   try{
-   if(path==='/mcp'&&o&&![u.origin,base].includes(o))fail('Origin unavailable',403);
+   if(path==='/mcp'&&o&&o!==u.origin)fail('Origin unavailable',403);
    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:h});
    if(env.PREVIEW!=='1'&&env.RELEASE_ENABLED!=='yes')fail('Awaiting publication review',503);
    const bulk=path==='/v1/download';

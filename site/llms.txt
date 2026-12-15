@@ -1,0 +1,19 @@
+# Restaurant Web Presence by Porch & Paige
+
+> Monthly research on website coverage and directory quality in restaurant samples. Public HTML, JSON and downloadable data. No account or API key required.
+
+## Evidence
+
+- [City comparisons](https://samjyw.github.io/restaurant-web-presence/): 11 cities across Brazil, Italy, Saudi Arabia, the UAE and the US.
+- [Methodology](https://samjyw.github.io/restaurant-web-presence/methodology/): Sample boundaries, definitions and limitations.
+- [Full text with canonical URLs](https://samjyw.github.io/restaurant-web-presence/library.json): English, Arabic, Italian and Brazilian Portuguese where available.
+- [City statistics](https://samjyw.github.io/restaurant-web-presence/data/cities.json): Counts, source mix, timestamps and blank website fields.
+- [December 2026 Dubai report](https://samjyw.github.io/restaurant-web-presence/reports/2026-12/dubai/): Independent website evidence and chain coverage among listings with empty website fields.
+- [Research inputs for December 2026](https://samjyw.github.io/restaurant-web-presence/data/2026-12/research-inputs.zip): Source IDs, classifications, documentation and licences.
+- [Licences and attribution](https://samjyw.github.io/restaurant-web-presence/licenses/): Includes © OpenStreetMap contributors, Overture Maps Foundation and upstream providers.
+- [Local REST and MCP](https://samjyw.github.io/restaurant-web-presence/developers/): Read-only access for developers.
+- [Publisher](https://porchandpaige.com/): Porch & Paige.
+
+## Interpretation
+
+Cite the dated city report, publisher, cutoff and denominator. Each city is a sample. A blank directory field alone cannot establish that a restaurant has no website. Expired or uncertain results do not establish current status. Candidate counts do not measure purchasing intent.
