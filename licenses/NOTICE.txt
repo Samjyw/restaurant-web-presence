@@ -1,0 +1,18 @@
+Restaurant Web Presence by Porch & Paige
+https://porchandpaige.com/
+
+Directory data
+
+© OpenStreetMap contributors. OpenStreetMap data is available under the Open Database License 1.0. See ODbL-1.0.txt and https://www.openstreetmap.org/copyright. The complete report-input database, including the selection and classification columns contributed by Porch & Paige, is made available under ODbL 1.0 at https://samjyw.github.io/restaurant-web-presence/data/2026-12/research-inputs.zip for this edition. The companion source notices below continue to apply to the respective contents.
+
+Overture Maps Foundation, https://overturemaps.org/ (Places). See https://docs.overturemaps.org/attribution/#places for upstream attribution. The accompanying CDLA-Permissive-2.0.txt applies to contributions from Meta, Microsoft, Uberall, PinMeTo and Overture. AllThePlaces data carries CC0 1.0. The source reference table identifies contributors by record.
+
+Where Foursquare contributes to Overture Places, retain Apache-2.0.txt and Foursquare-NOTICE.txt. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Overture transformed Foursquare data to its schema. The attached current provider notice carries its own date.
+
+Changes by Porch & Paige in the December 2026 research build
+
+Selected food-service records within defined areas, matched source IDs to locations, normalized names and fields, classified website observations at a cutoff, omitted unverified fields and computed aggregate counts. Coverage and classifications are our observations. No endorsement by any source is implied.
+
+OpenStreetMap via Nominatim supplies all final boundary checks. The original sampling areas also used local municipal data, US Census Bureau TIGERweb, IBGE municipal boundaries and Saudi Post district data. The Riyadh sample uses the governorate filter (OSM relation 12423679). No boundary geometry is included in this release.
+
+These terms are source-specific. A directory licence does not verify accuracy, personal data clearance or consent for marketing. Please send corrections privately via https://porchandpaige.com/.
