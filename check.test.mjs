@@ -4,6 +4,20 @@ import {readFileSync} from 'node:fs';
 import service from './service.mjs';
 const read=file=>readFileSync(new URL('./site/'+file,import.meta.url),'utf8');
 const stats=JSON.parse(read('data/cities.json'));
+test('source terms stay accessible in documentation and API metadata',async()=>{
+ const html=read('developers/index.html');
+ const page=read('licenses/index.html');
+ const response=await request('/v1/stats',{PREVIEW:'1',DB:{prepare(){return {all(){return {results:stats.cities.map(c=>({body:JSON.stringify(c)}))}}}}}});
+ const {source}=await response.json();
+ assert.equal(source.notices.files.length,5);
+ for(const file of source.notices.files){
+  const path=new URL(file).pathname;
+  assert.ok(read(path.slice(1)).length>1000);
+  assert.ok(html.includes(path)&&page.includes(path));
+ }
+ assert.match(html,/Foursquare Labs/);
+ assert.match(page,/OpenStreetMap contributors/);
+});
 const docs=JSON.parse(read('library.json'));
 const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
 const base='https://research.porchandpaige.com/';

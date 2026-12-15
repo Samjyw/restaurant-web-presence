@@ -24,6 +24,7 @@ button,.btn{cursor:pointer;font-size:15px;font-weight:600;text-decoration:none}
 button:hover,.btn:hover{color:#0e332b;background:var(--lime)}
 button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cc703b;outline-offset:3px}
 #cities,.explore,article{padding:48px 0}
+article,.explore{overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;text-align:start;font-variant-numeric:tabular-nums}
 .scroll,pre{overflow:auto}
 th,td{padding:16px 10px;border-bottom:1px solid var(--rule);text-align:start}

@@ -1,0 +1,18 @@
+Restaurant Web Presence by Porch & Paige
+https://porchandpaige.com/
+
+Directory data
+
+© OpenStreetMap contributors. OpenStreetMap data is available under the Open Database License 1.0. See ODbL-1.0.txt and https://www.openstreetmap.org/copyright. A public derivative database must carry the applicable share-alike and access offer. This staging build contains no public merchant database.
+
+Overture Maps Foundation, https://overturemaps.org/ (Places). See https://docs.overturemaps.org/attribution/#places for upstream attribution. The accompanying CDLA-Permissive-2.0.txt applies to records and properties identified under that agreement. Providers in the candidate projection include Meta, Microsoft and Overture.
+
+Where Foursquare contributes to Overture Places, retain Apache-2.0.txt and Foursquare-NOTICE.txt. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Overture transformed Foursquare data to its schema. The attached current provider notice carries its own date.
+
+Changes by Porch & Paige in the December 2026 research build
+
+Selected food-service records within defined areas, matched source IDs to locations, normalized names and fields, classified website observations at a cutoff, omitted unverified fields and computed aggregate counts. Coverage and classifications are our observations. No endorsement by any source is implied.
+
+Boundary inputs include OpenStreetMap via Nominatim, US Census Bureau TIGERweb, IBGE municipal boundaries and Saudi Post district data. No boundary geometry is included in this release.
+
+These terms are source-specific. A directory licence does not verify accuracy, personal data clearance or consent for marketing. Please send corrections privately via https://porchandpaige.com/.

@@ -1,6 +1,7 @@
 import documents from "./site/library.json" with {type:"json"};
 const label='Restaurant Web Presence by Porch & Paige';
 const base='https://research.porchandpaige.com';
+const notices={credits:'© OpenStreetMap contributors (ODbL) · Overture Maps Foundation, Places',terms:base+'/licenses/',files:['NOTICE.txt','ODbL-1.0.txt','CDLA-Permissive-2.0.txt','Apache-2.0.txt','Foursquare-NOTICE.txt'].map(f=>base+'/licenses/'+f)};
 const optional=['address','phone','instagram','facebook','ordering_urls','sources'];
 const choices=['city','cities','country','scope','cuisine','website','has_phone','has_instagram','has_facebook','new_since','relisted_since','checked_since','include','limit_per_city','limit','cursor','format','range'];
 const strings=keys=>Object.fromEntries(keys.split(' ').map(k=>[k,{type:'string'}]));
@@ -127,7 +128,7 @@ function research(a){
 }
 async function call(name,a,env,origin,exporting=false){
  const db=env.DB,now=Date.now();
- const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',preview:env.PREVIEW==='1'};
+ const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',notices,preview:env.PREVIEW==='1'};
  switch(name){
   case 'search':return research(a);
   case 'fetch':{
@@ -146,13 +147,14 @@ async function call(name,a,env,origin,exporting=false){
   }
   case 'get_download':{
    check(a.city&&!a.city.includes(','),'Choose a city');const {selected}=await coverage(db,a);
-   return {url:origin+'/v1/download?range=city&city='+selected[0].city+'&format='+(a.format==='json'?'json':'csv')}
+   return {notices,url:origin+'/v1/download?range=city&city='+selected[0].city+'&format='+(a.format==='json'?'json':'csv')}
   }
   case 'search_leads': return query(db,a,src,now,exporting);
   default:fail('Unknown tool',404);
  }
 }
 function csv(rows){
+ rows=rows.map(row=>({...row,credits:notices.credits,terms:notices.terms}));
  const keys=rows.length?Object.keys(rows[0]):['id','name','city'];
  function cell(x){
   let s=typeof x==='object'&&x?JSON.stringify(x):String(x??'');
@@ -208,6 +210,7 @@ export default {
    const data=await call(name,a,env,u.origin,bulk);
    if(bulk){
      const json=a.format==='json';
+     h.Link=notices.files.map(url=>'<'+url+'>; rel="describedby"').join(', ');
      h['Content-Disposition']='attachment; filename="restaurant-web-presence-'+(a.range||'results')+'.'+(json?'json':'csv')+'"';
      h['Content-Type']=json?'application/json':'text/csv; charset=utf-8';
      h['X-Returned']=String(data.returned);h['Access-Control-Expose-Headers']='X-Returned';
