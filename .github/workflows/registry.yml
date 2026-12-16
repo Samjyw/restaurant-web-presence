@@ -1,0 +1,23 @@
+name: Publish MCP metadata
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.repository == 'Samjyw/restaurant-web-presence' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check release and publish with GitHub OIDC
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.33/mcp-publisher_linux_amd64.tar.gz -o cli.tar.gz
+          echo '826bc9bcb14468966d32860c3009b1f47457ada2a07315d33e7a48efebb423d2  cli.tar.gz' | sha256sum --check
+          tar xzf cli.tar.gz mcp-publisher
+          ./mcp-publisher validate
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
