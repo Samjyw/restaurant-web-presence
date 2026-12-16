@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Porch & Paige
 // Local research-only edition. No access to a live database or any private files.
 import {createServer} from 'node:http';
 import {once} from 'node:events';

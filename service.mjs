@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Porch & Paige
 import manifest from "./site/data/cities.json" with {type:"json"};
 import snapshot from "./site/data/candidates.json" with {type:"json"};
 import documents from "./site/library.json" with {type:"json"};

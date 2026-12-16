@@ -60,6 +60,10 @@ Use `search_candidates` with the same geography options. Filter by `website=brok
 
 Run `node local.mjs` with Node 24 for local access. Reproduce the candidate index with `python prepare.py` using Python 3 and the published ZIP. Connect a local MCP client to `http://127.0.0.1:4183/mcp`. Call `list_cities` or `get_city_stats` for statistics. For citations use `search` with the original question, then `fetch` with a returned ID. Cite the returned report URL, publisher, language, denominator and cutoff.
 
+## Code licence and security
+
+The [MIT licence](LICENSE-MCP) covers the public server implementation in `service.mjs` and `local.mjs` only. Data, third-party materials, research text, site assets, names, logos and other files remain outside that grant. See the data terms below. Report security concerns privately to [Porch & Paige](mailto:hello@porchandpaige.com) without posting credentials or personal data in a public issue.
+
 ## Attribution and corrections
 
 The complete report-input database is available free of charge under [ODbL 1.0](site/licenses/ODbL-1.0.txt), including the selection and classification columns contributed by Porch & Paige. Download the ZIP above for the data, column definitions, source mapping and licences. Its directory contents retain their upstream terms, including [CC0](site/licenses/CC0-1.0.txt) for AllThePlaces.
