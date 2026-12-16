@@ -33,6 +33,8 @@ For restaurant owners, [Porch & Paige’s restaurant website checklist](https://
 
 [Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Samjyw%2Frestaurant-web-presence/versions/latest) · [Setup and query examples](https://research.porchandpaige.com/developers/)
 
+Glama lists the [local MCP server](https://glama.ai/mcp/servers/Samjyw/restaurant-web-presence) and tracks [remote connector health](https://glama.ai/mcp/connectors/io.github.Samjyw/restaurant-web-presence).
+
 Serve `site/` as the static root for a local reading copy. Run `node --test check.test.mjs` with Node 24 to check the data, citations, language selection and service safeguards. Reading reports requires no database.
 
 Use **https://api.porchandpaige.com/mcp** with Streamable HTTP, no account and no API key. In a browser use the [service index](https://api.porchandpaige.com/). The MCP endpoint accepts POST.
