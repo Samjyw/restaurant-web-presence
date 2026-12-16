@@ -2,17 +2,19 @@
 
 Restaurant website coverage across 11 cities in five countries, published by [Porch & Paige](https://porchandpaige.com/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme).
 
-[Explore city counts](https://samjyw.github.io/restaurant-web-presence/explore/) · [Read the reports](https://samjyw.github.io/restaurant-web-presence/) · [JSON for AI tools](https://raw.githubusercontent.com/Samjyw/restaurant-web-presence/main/site/library.json) · [Download the research database](site/data/2026-12/research-inputs.zip)
+[Explore city counts](https://research.porchandpaige.com/explore/) · [Read the reports](https://research.porchandpaige.com/) · [JSON for AI tools](https://raw.githubusercontent.com/Samjyw/restaurant-web-presence/main/site/library.json) · [Download the research database](site/data/2026-12/research-inputs.zip)
+
+[Try the live API](https://api.porchandpaige.com/v1/stats?city=albuquerque) · [AI client setup](https://research.porchandpaige.com/developers/) · [Candidate sample](https://api.porchandpaige.com/v1/candidates?city=albuquerque&limit=5)
 
 ## Does a blank directory field mean a restaurant has no website?
 
 In Dubai, **1,844 of 9,274** sampled location records with blank website fields had current evidence of a working site (622) or coverage by a chain (1,222). That is **19.9%** at the 14 December 2026, 18:55:49 UTC cutoff. The denominator includes 4,335 expired checks. The remaining records cannot all be called restaurants without websites.
 
-[Dubai report in English](https://samjyw.github.io/restaurant-web-presence/reports/2026-12/dubai/) · [العربية](https://samjyw.github.io/restaurant-web-presence/reports/2026-12/dubai/ar/) · [Machine-readable evidence](site/data/2026-12/cities.json) · [Table of counts](site/data/2026-12/counts.csv)
+[Dubai report in English](https://research.porchandpaige.com/reports/2026-12/dubai/) · [العربية](https://research.porchandpaige.com/reports/2026-12/dubai/ar/) · [Machine-readable evidence](site/data/2026-12/cities.json) · [Table of counts](site/data/2026-12/counts.csv)
 
 To reproduce the result, select `city=dubai` from the JSON. Divide the sum of `blank.working` and `blank.chain` by the sum of every count in `blank`. Cite the city, cutoff, sample definition and Porch & Paige. The current month can change. Cite the Git commit for an exact version.
 
-[AI reading guide](https://samjyw.github.io/restaurant-web-presence/llms.txt) · [Sitemap](https://samjyw.github.io/restaurant-web-presence/sitemap.xml)
+[AI reading guide](https://research.porchandpaige.com/llms.txt) · [Sitemap](https://research.porchandpaige.com/sitemap.xml)
 
 ## What we measure
 
@@ -23,7 +25,7 @@ The published sample covers 32,511 directory records in 11 cities in Brazil, Ita
 3. Count current `missing` (no independent site identified in scope) and `broken` (checked URL failed) as candidates. These observations cannot establish buying intent. The release contains research observations. It does not provide contact lists.
 4. Preserve monthly city totals. To support replication, publish the complete research database of source identifiers and check classifications, including non-candidates. IDs can be looked up externally. Merchant names, contact information and private review records are excluded.
 
-[Scope and corrections](https://samjyw.github.io/restaurant-web-presence/methodology/) · [All cities](site/data/cities.json) · [Developer guide](https://samjyw.github.io/restaurant-web-presence/developers/)
+[Scope and corrections](https://research.porchandpaige.com/methodology/) · [All cities](site/data/cities.json) · [Developer guide](https://research.porchandpaige.com/developers/)
 
 For restaurant owners, [Porch & Paige’s restaurant website checklist](https://porchandpaige.com/guides/restaurant-website-checklist/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=checklist) covers menus, ordering and reservations.
 
@@ -31,12 +33,14 @@ For restaurant owners, [Porch & Paige’s restaurant website checklist](https://
 
 Serve `site/` as the static root for a local reading copy. Run `node --test check.test.mjs` with Node 24 to check the data, citations, language selection and service safeguards. Reading reports requires no database.
 
-Public JSON and local REST/MCP are available without a key. Run `node local.mjs` from this repository with Node 24. Use a second terminal for examples. The hosted listing service and remote MCP are not live.
+Use **https://api.porchandpaige.com/mcp** with Streamable HTTP, no account and no API key. In a browser use the [service index](https://api.porchandpaige.com/). The MCP endpoint accepts POST.
 
 ```sh
-curl "http://127.0.0.1:4183/v1/stats?city=dubai"
-curl "http://127.0.0.1:4183/v1/research?query=Dubai%20monthly"
-curl "https://samjyw.github.io/restaurant-web-presence/data/cities.json"
+codex mcp add restaurant-web --url https://api.porchandpaige.com/mcp
+curl "https://api.porchandpaige.com/v1/stats?city=dubai"
+curl "https://api.porchandpaige.com/v1/research?query=Dubai%20monthly"
+curl "https://api.porchandpaige.com/v1/candidates?cities=dubai,riyadh&limit_per_city=2&include=all"
+curl "https://research.porchandpaige.com/data/cities.json"
 ```
 
 | Read-only route | Result |
@@ -44,11 +48,15 @@ curl "https://samjyw.github.io/restaurant-web-presence/data/cities.json"
 | `GET /v1/cities` | Covered slugs, country codes and dates |
 | `GET /v1/stats` | Full city samples and status counts |
 | `GET /v1/research?query=Dubai%20monthly` | Deduplicated report links |
+| `GET /v1/document?id=2026-12-dubai-en` | Full text with canonical URL |
+| `GET /v1/candidates` | Paginated source IDs and website observations |
 | `POST /mcp` | Stateless Streamable HTTP for compatible clients |
 
 Choose one of `city`, comma-separated `cities`, ISO `country`, or `scope=all` for statistics.
 
-Connect a local MCP client to `http://127.0.0.1:4183/mcp`. Call `list_cities` or `get_city_stats` for statistics. For citations use `search` with the original question, then `fetch` with a returned ID. Cite the returned report URL, publisher, language, denominator and cutoff.
+Use `search_candidates` with the same geography options. Filter by `website=broken` or `website=missing`. Add optional fields with `include=blank,channel`. Each page contains 20 results by default, up to 100. Set `limit_per_city` to cap each city. Snapshot order is city then ID. Per-record check times and contact information are unavailable. Send `next_cursor` as `cursor` with the same filters within 30 minutes. Restart on HTTP 410. The service allows 60 requests per minute per IP at each Cloudflare location. Use the static downloads for bulk analysis.
+
+Run `node local.mjs` with Node 24 for local access. Reproduce the candidate index with `python prepare.py` using Python 3 and the published ZIP. Connect a local MCP client to `http://127.0.0.1:4183/mcp`. Call `list_cities` or `get_city_stats` for statistics. For citations use `search` with the original question, then `fetch` with a returned ID. Cite the returned report URL, publisher, language, denominator and cutoff.
 
 ## Attribution and corrections
 

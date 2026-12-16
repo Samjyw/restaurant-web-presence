@@ -3,12 +3,6 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {pathToFileURL} from 'node:url';
 import service from './service.mjs';
-import data from './site/data/cities.json' with {type:'json'};
-const results=data.cities.map(city=>({body:JSON.stringify(city)}));
-const DB={prepare(sql){
- if(sql!=='SELECT body FROM manifests ORDER BY city')throw Error('Unsupported query');
- return {all:()=>({results})};
-}};
 export async function start(port=4183){
  const server=createServer(async(req,res)=>{
   const end=(code,msg)=>{res.writeHead(code,{'Content-Type':'text/plain'});res.end(msg)};
@@ -20,7 +14,7 @@ export async function start(port=4183){
    let bytes=0,chunks=[];
    for await(const chunk of req){bytes+=chunk.length;if(bytes>32768)return end(413,'Request too large');chunks.push(chunk)}
    const request=new Request(origin+req.url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined});
-   const reply=await service.fetch(request,{DB,RESEARCH_ONLY:'yes',PREVIEW:'1'});
+   const reply=await service.fetch(request,{RESEARCH_ONLY:'yes',PREVIEW:'1'});
    const headers=Object.fromEntries(reply.headers);
    delete headers['access-control-allow-origin'];
    res.writeHead(reply.status,headers);

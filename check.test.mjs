@@ -9,7 +9,7 @@ test('source terms stay accessible in documentation and API metadata',async()=>{
  const page=read('licenses/index.html');
  const response=await request('/v1/stats',{PREVIEW:'1',DB:{prepare(){return {all(){return {results:stats.cities.map(c=>({body:JSON.stringify(c)}))}}}}}});
  const {source}=await response.json();
- assert.equal(source.notices.files.length,5);
+ assert.equal(source.notices.files.length,6);
  for(const file of source.notices.files){
   const path=new URL(file).pathname.split('/').at(-1);
   assert.ok(read('licenses/'+path).length>1000);
@@ -42,7 +42,7 @@ test('release requires traceability and bundles actual terms even for narrow fie
  assert.equal((await request('/v1/leads?city=dubai',env)).status,503);
 });
 const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
-const base='https://samjyw.github.io/restaurant-web-presence/';
+const base='https://research.porchandpaige.com/';
 const request=(path,env={},init={})=>service.fetch(new Request('https://api.porchandpaige.com'+path,init),env);
 test('monthly evidence and disjoint counts',()=>{
  const month=stats.as_of.slice(0,7);
@@ -93,4 +93,33 @@ test('production fails closed, exports throttle separately',async()=>{
  assert.equal(exportResponse.headers.get('retry-after'),'60');
  assert.equal((await request('/v1/research?query=Dubai',env)).status,200);
  assert.equal((await request('/mcp',env,{headers:{Origin:'https://invalid.example'}})).status,403);
+});
+
+const live={RELEASE_ENABLED:'yes',RESEARCH_ONLY:'yes',READ_LIMIT:{limit:()=>({success:true})}};
+test('public snapshot is complete and exposes only approved fields',async()=>{
+ const r=await (await request('/v1/candidates?limit=100&include=all',live)).json();
+ assert.equal(r.matched,stats.cities.reduce((sum,c)=>sum+c.eligible,0));
+ for(const c of stats.cities)assert.equal(r.counts[c.city],c.eligible);
+ for(const row of r.results)assert.deepEqual(Object.keys(row).sort(),['blank','channel','city','source_id','url','website']);
+ assert.equal((await request('/v1/leads',live)).status,404);
+ assert.equal((await request('/v1/candidates?include=phone',live)).status,400);
+ assert.equal((await request('/v1/stats?city=dubai&city=houston',live)).status,400);
+ const page=await (await request('/v1/candidates?website=broken&include=channel&limit_per_city=2&cities=dubai,houston',live)).json();
+ assert.equal(page.results.length,4);
+ assert.ok(page.results.every(row=>row.channel===null));
+});
+test('snapshot pagination keeps filters and rejects expired versions',async()=>{
+ const path='/v1/candidates?country=US&limit=15';
+ const first=await (await request(path,live)).json();
+ const query='&cursor='+encodeURIComponent(first.next_cursor);
+ const next=await (await request(path+query,live)).json();
+ assert.equal(new Set([...first.results,...next.results].map(r=>r.source_id)).size,30);
+ assert.equal((await request(path+'&website=broken'+query,live)).status,400);
+ const old=JSON.parse(atob(first.next_cursor));old[0]='stale';
+ assert.equal((await request(path+'&cursor='+encodeURIComponent(btoa(JSON.stringify(old))),live)).status,410);
+});
+test('document lookup returns the canonical research host',async()=>{
+ const doc=await (await request('/v1/document?id=2026-12-dubai-ar',live)).json();
+ assert.equal(doc.url,base+'reports/2026-12/dubai/ar/');
+ assert.equal(doc.metadata.lang,'ar');
 });

@@ -1,9 +1,11 @@
+import manifest from "./site/data/cities.json" with {type:"json"};
+import snapshot from "./site/data/candidates.json" with {type:"json"};
 import documents from "./site/library.json" with {type:"json"};
 import texts from "./site/licenses/terms.json" with {type:"json"};
 const label='Restaurant Web Presence by Porch & Paige';
-const base='https://samjyw.github.io/restaurant-web-presence';
+const base='https://research.porchandpaige.com';
 const researchTools=new Set(['list_cities','get_city_stats','search','fetch']);
-const notices={credits:'© OpenStreetMap contributors (ODbL) · Overture Maps Foundation, Places',terms:base+'/licenses/',files:['NOTICE.txt','ODbL-1.0.txt','CDLA-Permissive-2.0.txt','Apache-2.0.txt','Foursquare-NOTICE.txt'].map(f=>base+'/licenses/'+f)};
+const notices={credits:'© OpenStreetMap contributors (ODbL) · Overture Maps Foundation, Places',terms:base+'/licenses/',files:['NOTICE.txt','ODbL-1.0.txt','CDLA-Permissive-2.0.txt','Apache-2.0.txt','Foursquare-NOTICE.txt','CC0-1.0.txt'].map(f=>base+'/licenses/'+f)};
 const optional=['address','phone','instagram','facebook','ordering_urls','sources'];
 const choices=['city','cities','country','scope','cuisine','website','has_phone','has_instagram','has_facebook','new_since','relisted_since','checked_since','include','limit_per_city','limit','cursor','format','range'];
 const strings=keys=>Object.fromEntries(keys.split(' ').map(k=>[k,{type:'string'}]));
@@ -17,6 +19,50 @@ const defs={
  fetch:['Read one public document and its citation URL.',strings('id'),['id']]
 };
 const tools=Object.entries(defs).map(([name,[description,properties,required=[]]])=>({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false}}));
+const publicTools=[...tools.filter(t=>researchTools.has(t.name)),{
+ name:'search_candidates',description:'Find dated observations by city, country or website status. Returns directory IDs, no contact data. Use the same filters with the next cursor. The samples do not establish purchase intent.',
+ inputSchema:{type:'object',properties:{...strings('city cities country scope cursor'),website:{type:'string',enum:['missing','broken']},include:{type:'string',description:'Optional comma-separated blank,channel or all'},limit:{type:'integer',minimum:1,maximum:100},limit_per_city:{type:'integer',minimum:1,maximum:500}},additionalProperties:false},
+ annotations:{readOnlyHint:true,destructiveHint:false}
+}];
+function snapshotSearch(a,src,selected,unavailable){
+ const keys=['city','cities','country','scope','website','include','limit','limit_per_city','cursor'];
+ check(Object.keys(a).every(k=>keys.includes(k)),'Unsupported parameter');
+ const limit=n(a.limit,20,100), cap=n(a.limit_per_city,0,500);
+ const include=split(a.include);
+ check(include.every(s=>['blank','channel','all'].includes(s)),'Unknown field');
+ check(!a.website||['missing','broken'].includes(a.website),'Use missing or broken');
+ const cities=selected.map(c=>c.city);
+ const filters=JSON.stringify([cities,cap,a.website||'']);
+ const stamp=Date.now();
+ let expiry=stamp+1800000,offset=0;
+ if(a.cursor){
+   let cursor;
+   try{cursor=JSON.parse(atob(a.cursor))}catch{fail('Invalid cursor')}
+   check(Array.isArray(cursor)&&cursor.length===4,'Invalid cursor');
+   const [version,key,until,pos]=cursor;
+   if(version!==snapshot.version||until<=stamp)fail('Snapshot expired. Run a new search.',410);
+   check(filters===key&&Number.isSafeInteger(until)&&until<=expiry&&Number.isSafeInteger(pos)&&pos>=0,'Use the original filters');
+   expiry=until;offset=pos;
+ }
+ const counts=Object.fromEntries(cities.map(city=>[city,0]));
+ let total=0,matched=0;
+ const results=[];
+ for(const row of snapshot.rows){
+  const [city,id,website,blank,channel]=row;
+  if(!Object.hasOwn(counts,city)||a.website&&website!==a.website)continue;
+  counts[city]++;matched++;
+  if(cap&&counts[city]>cap)continue;
+  if(total++<offset||results.length>=limit)continue;
+  const result={city,source_id:id,website,url:base+'/reports/'+manifest.as_of.slice(0,7)+'/'+city+'/'};
+  if(include.includes('blank')||include.includes('all'))result.blank=Boolean(blank);
+  if(include.includes('channel')||include.includes('all'))result.channel=channel||null;
+  results.push(result)
+ }
+ const next=offset+results.length;
+ return {source:{...src,inputs:base+'/data/'+manifest.as_of.slice(0,7)+'/research-inputs.zip',license:'ODbL-1.0',scope:'Directory observations at cutoff. No claim of current status or purchase intent.'},as_of:manifest.as_of,counts,matched,selected:total,unavailable,returned:results.length,results,
+ next_cursor:next<total?btoa(JSON.stringify([snapshot.version,filters,expiry,next])):null,expires_at:new Date(expiry).toISOString()}
+}
+
 function fail(message,status=400){throw Object.assign(new Error(message),{status})}
 function check(cond,msg){if(!cond)fail(msg)}
 const split=v=>String(v||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
@@ -31,7 +77,7 @@ async function all(db,sql,values=[]){
  const cmd=db.prepare(sql);return (await (values.length?cmd.bind(...values):cmd).all()).results
 }
 async function coverage(db,a){
- const cities=(await all(db,'SELECT body FROM manifests ORDER BY city')).map(x=>JSON.parse(x.body));
+ const cities=!db?manifest.cities:(await all(db,'SELECT body FROM manifests ORDER BY city')).map(x=>JSON.parse(x.body));
  if(!cities.length)fail('Coverage unavailable',503);
  check(['city','cities','country','scope'].filter(k=>a[k]).length<=1,'Choose one geographic scope');
  if(a.scope)check(a.scope==='all','Use scope=all');
@@ -120,7 +166,7 @@ async function query(db,a,src,now,exporting){
   expires_at:token?new Date(until).toISOString():null,results:entries}
 }
 function research(a){
- const q=String(a.query||'').toLowerCase().trim();check(q,'Enter a research topic');
+ const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
  const aliases={'迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const cities=[...new Set(documents.filter(d=>d.key.startsWith('current-')).map(d=>d.key.slice(8)))];
@@ -147,10 +193,18 @@ function research(a){
  })}
 }
 async function call(name,a,env,origin,exporting=false){
- if(env.RESEARCH_ONLY==='yes'&&!researchTools.has(name))fail('This edition contains only research and statistics.',404);
- const db=env.DB,now=Date.now();
+ if(env.RESEARCH_ONLY==='yes'&&!publicTools.some(t=>t.name===name))fail('This edition contains only research and statistics.',404);
+ const db=env.RESEARCH_ONLY==='yes'?null:env.DB,now=Date.now();
+ if(env.RESEARCH_ONLY==='yes'){
+  const t=publicTools.find(t=>t.name===name);
+  check(a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,v])=>Object.hasOwn(t.inputSchema.properties,key)&&['number','string'].includes(typeof v)&&(typeof v==='string'||key.startsWith('limit'))),'Invalid parameters');
+ }
  const src={publisher:'Porch & Paige',homepage:'https://porchandpaige.com/',product:label,methodology:base+'/methodology/',attribution:base+'/methodology/#sources',notices,preview:env.PREVIEW==='1'&&env.RESEARCH_ONLY!=='yes'};
  switch(name){
+  case 'search_candidates':{
+   const {selected,unavailable}=await coverage(db,a);
+   return snapshotSearch(a,src,selected,unavailable)
+  }
   case 'search':return research(a);
   case 'fetch':{
    const doc=documents.find(d=>d.id===a.id);if(!doc)fail('Unknown document',404);
@@ -197,8 +251,8 @@ async function mcp(req,env,origin){
  const {id,method,params={}}=msg;
  if(id===undefined)return new Response(null,{status:202});
  let result;
- if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'0.1.0'}};
- else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?tools.filter(t=>researchTools.has(t.name)):tools};
+ if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.0.0',title:label,websiteUrl:base+'/'}};
+ else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?publicTools:tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){
   try{
@@ -217,6 +271,7 @@ export default {
    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:h});
    if(env.PREVIEW!=='1'&&env.RELEASE_ENABLED!=='yes')fail('Awaiting publication review',503);
    const bulk=path==='/v1/download';
+   if(u.search.length>4096)fail('Query too large',414);
    const limiter=bulk?env.DOWNLOAD_LIMIT:env.READ_LIMIT;
    if(!limiter&&env.PREVIEW!=='1')fail('Traffic safeguards unavailable',503);
    if(limiter&&!(await limiter.limit({key:req.headers.get('CF-Connecting-IP')||'anonymous'})).success)fail('Rate limited. Retry in 60 seconds.',429);
@@ -224,8 +279,10 @@ export default {
     const res=await mcp(req,env,u.origin);for(const [k,v] of Object.entries(h))res.headers.set(k,v);return res
    }
    if(req.method!=='GET')fail('Only GET is supported',405);
+   if((path==='/'||path==='/v1')&&env.RESEARCH_ONLY==='yes')return Response.json({name:label,documentation:base+'/developers/',as_of:manifest.as_of,rest:['/v1/cities','/v1/stats','/v1/candidates','/v1/research','/v1/document'],mcp:u.origin+'/mcp',transport:'Streamable HTTP',authentication:'none'},{headers:h});
    const a=Object.fromEntries(u.searchParams);
-   const name=({'/v1/cities':'list_cities','/v1/stats':'get_city_stats','/v1/leads':'search_leads','/v1/download':'search_leads','/v1/research':'search'})[path];
+   if(env.RESEARCH_ONLY==='yes')check([...u.searchParams].length===Object.keys(a).length,'Duplicate parameter');
+   const name=({'/v1/candidates':'search_candidates','/v1/document':'fetch','/v1/cities':'list_cities','/v1/stats':'get_city_stats','/v1/leads':'search_leads','/v1/download':'search_leads','/v1/research':'search'})[path];
    if(path.startsWith('/v1/leads/'))return Response.json(await call('get_lead',{id:path.slice(10)},env,u.origin),{headers:h});
    if(!name)fail('Unknown path',404);
    if(bulk)check(['csv','json'].includes(a.format||'csv'),'Choose csv or json');

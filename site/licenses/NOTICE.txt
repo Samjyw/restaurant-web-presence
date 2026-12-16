@@ -3,7 +3,7 @@ https://porchandpaige.com/
 
 Directory data
 
-© OpenStreetMap contributors. OpenStreetMap data is available under the Open Database License 1.0. See ODbL-1.0.txt and https://www.openstreetmap.org/copyright. The complete report-input database, including the selection and classification columns contributed by Porch & Paige, is made available under ODbL 1.0 at https://samjyw.github.io/restaurant-web-presence/data/2026-12/research-inputs.zip for this edition. The companion source notices below continue to apply to the respective contents.
+© OpenStreetMap contributors. OpenStreetMap data is available under the Open Database License 1.0. See ODbL-1.0.txt and https://www.openstreetmap.org/copyright. The complete report-input database, including the selection and classification columns contributed by Porch & Paige, is made available under ODbL 1.0 at https://research.porchandpaige.com/data/2026-12/research-inputs.zip for this edition. The companion source notices below continue to apply to the respective contents.
 
 Overture Maps Foundation, https://overturemaps.org/ (Places). See https://docs.overturemaps.org/attribution/#places for upstream attribution. The accompanying CDLA-Permissive-2.0.txt applies to contributions from Meta, Microsoft, Uberall, PinMeTo and Overture. AllThePlaces data carries CC0 1.0. The source reference table identifies contributors by record.
 
