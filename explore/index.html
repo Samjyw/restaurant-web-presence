@@ -1,9 +1,9 @@
 <!doctype html><html lang="en" dir="ltr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explore · Restaurant Web Presence by Porch &amp; Paige</title>
-<meta name="description" content="Free, read-only access to Restaurant Web Presence by Porch &amp; Paige."><link rel="canonical" href="https://samjyw.github.io/restaurant-web-presence/explore/">
+<meta name="description" content="Free, read-only access to Restaurant Web Presence by Porch &amp; Paige."><link rel="canonical" href="https://research.porchandpaige.com/explore/">
 <link rel="stylesheet" href="../style.css"><link rel="icon" href="../mark.svg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-12-14T18:55:49Z","description":"Free, read-only access to Restaurant Web Presence by Porch & Paige.","inLanguage":"en","name":"Explore","publisher":{"@id":"https://porchandpaige.com/#organization","@type":"Organization","name":"Porch & Paige","url":"https://porchandpaige.com/"},"url":"https://samjyw.github.io/restaurant-web-presence/explore/"}</script></head><body>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","dateModified":"2026-12-14T18:55:49Z","description":"Free, read-only access to Restaurant Web Presence by Porch & Paige.","inLanguage":"en","name":"Explore","publisher":{"@id":"https://porchandpaige.com/#organization","@type":"Organization","name":"Porch & Paige","url":"https://porchandpaige.com/"},"url":"https://research.porchandpaige.com/explore/"}</script></head><body>
 <header dir="ltr"><a class="brand" href="../"><img alt="" src="../mark.svg" width="36" height="36"><span>Restaurant Web Presence<small>BY PORCH &amp; PAIGE</small></span></a>
 <nav><a  href="../">Research</a><a aria-current=page href="./">Explore</a><a  href="../methodology/">Method</a><a  href="../developers/">API & MCP</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></nav></header>
 <main><section class="explore"><div class="kicker">RESEARCH EXPLORER / 11 CITIES</div>
@@ -11,8 +11,12 @@
 <form id="filters"><div class="grid"><label>Country<select name="country" id="country"><option value="">All countries</option><option value="AE">United Arab Emirates</option><option value="US">United States</option><option value="IT">Italy</option><option value="BR">Brazil</option><option value="SA">Saudi Arabia</option></select></label>
 <label>City<select id="city" name="city"><option value="">All cities</option></select></label><label>Website check<select id="state" name="state"><option value="">Candidates</option></select></label><button class="btn" disabled>Show counts</button></div></form>
 <p id="msg" role="status"></p><div id="output" hidden><div class="scroll"><table><thead><tr><th>City report</th><th>Country</th><th>Sample</th><th id="metric">Candidates</th></tr></thead><tbody></tbody></table></div>
-<div class="actions"><a id="save" class="btn" download="city-counts.csv">Download selection</a><button id="copy">Copy query link</button></div></div>
+<div class="actions"><a id="save" class="btn" download="city-counts.csv">Download selection</a><button id="copy">Copy query link</button><button id="browse">View candidate IDs</button></div>
+<section id="observations" hidden><h2>Candidate observations</h2><p>Checked by <time id="asof"></time>. Source IDs can be matched to public directories. Blank refers to the original website field. Each channel describes evidence for a missing site only.</p>
+<div class="scroll"><table><thead><tr><th>City</th><th>Source ID</th><th>Status</th><th>Blank</th><th>Channel</th></tr></thead><tbody id="sample"></tbody></table></div>
+<div class="actions"><button id="prev">Previous</button><span id="position" role="status"></span><button id="next">Next</button></div>
+<div class="actions"><button id="pagefile">Download page</button><button id="filtered">Download all matches</button></div></section></div>
 <h2>Research downloads</h2><p><a href="../data/2026-12/counts.csv">All cities · CSV</a> · <a href="../data/cities.json">Full summary · JSON</a> · <a href="../data/2026-12/research-inputs.zip">Full research database · ODbL</a></p>
-<p>© OpenStreetMap contributors · Overture Maps Foundation. <a href="../licenses/">Sources and licences</a>. This edition includes aggregate counts and source IDs that can be looked up externally. Contact details and live lead search are unavailable.</p></section>
+<p>© OpenStreetMap contributors · Overture Maps Foundation. <a href="../licenses/">Sources and licences</a>. This edition includes aggregate counts and source IDs that can be looked up externally. <a href="../developers/">Search dated candidate IDs via REST or MCP</a>. Contact details are unavailable.</p></section>
 <script src="../research.js" defer></script>
 </main><footer dir="ltr"><span>Restaurant Web Presence by <a href="https://porchandpaige.com/">Porch &amp; Paige ↗</a></span><a href="../methodology/#sources">Sources &amp; corrections</a><a href="https://github.com/Samjyw/restaurant-web-presence">GitHub ↗</a></footer></body></html>
