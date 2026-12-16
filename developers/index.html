@@ -15,7 +15,7 @@
 <pre>codex mcp add restaurant-web --url https://api.porchandpaige.com/mcp</pre>
 <p>Try asking “In the Dubai report, how many records with a blank website field had a working site or chain coverage? Give the denominator, expired checks and source.”</p>
 <p>Use <code>list_cities</code> and <code>get_city_stats</code> for comparisons. Call <code>search_candidates</code> for source IDs and check results. Use <code>search</code> with the original question, then <code>fetch</code> with a returned ID. The original language is preferred where available, with English as fallback. Cite the dated city report, publisher, cutoff and denominator.</p>
-<h2>REST examples</h2>
+<h2>REST examples</h2><p>Public REST GET endpoints allow cross-origin requests from browsers (<code>Access-Control-Allow-Origin: *</code>). No cookies or API keys are needed. Use a native MCP client for the separate POST endpoint, which restricts browser origins.</p>
 <pre>curl "https://api.porchandpaige.com/v1/stats?country=US"
 curl "https://api.porchandpaige.com/v1/research?query=Dubai%20monthly"
 curl "https://api.porchandpaige.com/v1/document?id=2026-12-dubai-en"
