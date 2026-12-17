@@ -19,6 +19,20 @@ test('source terms stay accessible in documentation and API metadata',async()=>{
  assert.match(page,/OpenStreetMap contributors/);
 });
 const docs=JSON.parse(read('library.json'));
+test('website evidence is attributable in each localized report and matches the snapshot',()=>{
+ for(const d of docs.filter(d=>d.key!=='method')){
+  const slug=d.key.replace(/^(current|\d{4}-\d{2})-/,'');
+  const data=d.key.startsWith('current-')?stats:JSON.parse(read('data/'+d.key.slice(0,7)+'/cities.json'));
+  const city=data.cities.find(c=>c.city===slug);
+  const b=city.blank,den=Object.values(b).reduce((a,n)=>a+n,0);
+  const summary=d.text.split('\n')[1];
+  const page=read(new URL(d.url).pathname.slice(1)+'index.html');
+  assert.ok(summary.includes('Porch & Paige')&&summary.includes(city.as_of.slice(0,10)));
+  assert.ok(page.includes('<p id="blank">'+summary.replaceAll('&','&amp;')+'</p>'));
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,({en:',',ar:'٬',it:'.','pt-BR':'.'})[d.lang]);
+  for(const n of [den,(b.working||0)+(b.chain||0),b.expired||0,b.unchecked||0])assert.ok(summary.includes(fmt(n)));
+ }
+});
 test('release requires traceability and bundles actual terms even for narrow fields',async()=>{
  const source={provider:'Overture Places',record:'test',contributors:['Foursquare','Overture'],terms:['CDLA-Permissive-2.0.txt']};
  const data={id:'test',city:'dubai',name:'Test',sources:[source]};

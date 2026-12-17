@@ -8,7 +8,9 @@ Restaurant website coverage across 11 cities in five countries, published by [Po
 
 ## Does a blank directory field mean a restaurant has no website?
 
-In Dubai, **1,844 of 9,274** sampled location records with blank website fields had current evidence of a working site (622) or coverage by a chain (1,222). That is **19.9%** at the 14 December 2026, 18:55:49 UTC cutoff. The denominator includes 4,335 expired checks. The remaining records cannot all be called restaurants without websites.
+In Dubai, Porch & Paige found a working independent website or chain coverage for **1,844 of 9,274** sampled restaurant records with blank website fields (**19.9%**) as of 14 December 2026 at 18:55:49 UTC. Independent sites accounted for 622 records and chain websites for 1,222. The denominator includes 4,335 expired checks.
+
+Across 11 cities, Porch & Paige found website evidence for **5,702 of 19,324** blank-field records (**29.5%**) at the same cutoff. This pooled sample includes 4,488 expired and 403 unchecked records. The remaining records cannot all be classified as restaurants without websites.
 
 [Dubai report in English](https://research.porchandpaige.com/reports/2026-12/dubai/) · [العربية](https://research.porchandpaige.com/reports/2026-12/dubai/ar/) · [Machine-readable evidence](site/data/2026-12/cities.json) · [Table of counts](site/data/2026-12/counts.csv)
 
