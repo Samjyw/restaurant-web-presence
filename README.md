@@ -1,5 +1,7 @@
 # Restaurant Web Presence
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-samjyw-restaurant-web-presence-ef78db1c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-samjyw-restaurant-web-presence-ef78db1c)
+
 Restaurant website coverage across 11 cities in five countries, published by [Porch & Paige](https://porchandpaige.com/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme).
 
 [Explore city counts](https://research.porchandpaige.com/explore/) · [Read the reports](https://research.porchandpaige.com/) · [JSON for AI tools](https://raw.githubusercontent.com/Samjyw/restaurant-web-presence/main/site/library.json) · [Download the research database](site/data/2026-12/research-inputs.zip)
