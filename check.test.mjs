@@ -19,6 +19,31 @@ test('source terms stay accessible in documentation and API metadata',async()=>{
  assert.match(page,/OpenStreetMap contributors/);
 });
 const docs=JSON.parse(read('library.json'));
+test('dataset geographic coverage matches its downloads',()=>{
+ const dataset=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+ const home=dataset(read('index.html'));
+ const places=home.spatialCoverage;
+ assert.equal(home['@type'],'Dataset');
+ assert.equal(places.length,stats.cities.length);
+ assert.equal(new Set(places.map(place=>place.name)).size,places.length);
+ assert.ok(places.every(place=>place['@type']==='Place'&&place.name));
+ for(const d of docs.filter(d=>/^\d{4}-\d{2}-/.test(d.key))){
+  const month=d.key.slice(0,7);
+  const slug=d.key.slice(8);
+  const path=`data/${month}/cities/${slug}.json`;
+  const datasetPage=dataset(read(new URL(d.url).pathname.slice(1)+'index.html'));
+  const monthData=JSON.parse(read(`data/${month}/cities.json`));
+  const city=monthData.cities.find(city=>city.city===slug);
+  assert.equal(datasetPage['@type'],'Dataset');
+  assert.equal(datasetPage.spatialCoverage['@type'],'Place');
+  assert.ok(datasetPage.spatialCoverage.name.startsWith(city.name));
+  assert.deepEqual(datasetPage.distribution,[{'@type':'DataDownload',encodingFormat:'application/json',contentUrl:new URL(path,d.url).origin+'/'+path}]);
+  assert.deepEqual(JSON.parse(read(path)),city);
+  if(month===stats.as_of.slice(0,7)){
+   assert.ok(places.some(place=>place.name===datasetPage.spatialCoverage.name));
+  }
+ }
+});
 test('website evidence is attributable in each localized report and matches the snapshot',()=>{
  for(const d of docs.filter(d=>d.key!=='method')){
   const slug=d.key.replace(/^(current|\d{4}-\d{2})-/,'');
