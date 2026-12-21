@@ -4,11 +4,13 @@
 
 ## Evidence
 
-- [City comparisons](https://research.porchandpaige.com/): 11 cities across Brazil, Italy, Saudi Arabia, the UAE and the US.
+- [City comparisons](https://research.porchandpaige.com/): 13 cities across Brazil, Italy, Saudi Arabia, the UAE and the US.
 - [Methodology](https://research.porchandpaige.com/methodology/): Sample boundaries, definitions and limitations.
 - [Full text with canonical URLs](https://research.porchandpaige.com/library.json): English, Arabic, Italian and Brazilian Portuguese where available.
 - [City statistics](https://research.porchandpaige.com/data/cities.json): Counts, source mix, timestamps and blank website fields.
 - [December 2026 Dubai report](https://research.porchandpaige.com/reports/2026-12/dubai/): Independent website evidence and chain coverage among listings with empty website fields.
+- [December 2026 Savannah report](https://research.porchandpaige.com/reports/2026-12/savannah/): Restaurant website coverage, sample counts and source attribution.
+- [December 2026 Charleston report](https://research.porchandpaige.com/reports/2026-12/charleston/): Restaurant website coverage, sample counts and source attribution.
 - [Research inputs for December 2026](https://research.porchandpaige.com/data/2026-12/research-inputs.zip): Source IDs, classifications, documentation and licences.
 - [Licences and attribution](https://research.porchandpaige.com/licenses/): Includes © OpenStreetMap contributors, Overture Maps Foundation and upstream providers.
 - [REST and MCP](https://research.porchandpaige.com/developers/): Read-only access for developers. Remote Streamable HTTP endpoint at https://api.porchandpaige.com/mcp (POST).

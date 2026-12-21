@@ -34,6 +34,7 @@ function snapshotSearch(a,src,selected,unavailable){
  check(include.every(s=>['blank','channel','all'].includes(s)),'Unknown field');
  check(!a.website||['missing','broken'].includes(a.website),'Use missing or broken');
  const cities=selected.map(c=>c.city);
+ const asOf=selected.map(c=>c.as_of).sort()[0]??manifest.as_of;
  const filters=JSON.stringify([cities,cap,a.website||'']);
  const stamp=Date.now();
  let expiry=stamp+1800000,offset=0;
@@ -61,7 +62,7 @@ function snapshotSearch(a,src,selected,unavailable){
   results.push(result)
  }
  const next=offset+results.length;
- return {source:{...src,inputs:base+'/data/'+manifest.as_of.slice(0,7)+'/research-inputs.zip',license:'ODbL-1.0',scope:'Directory observations at cutoff. No claim of current status or purchase intent.'},as_of:manifest.as_of,counts,matched,selected:total,unavailable,returned:results.length,results,
+ return {source:{...src,inputs:base+'/data/'+manifest.as_of.slice(0,7)+'/research-inputs.zip',license:'ODbL-1.0',scope:'Directory observations at city-specific cutoffs. See city statistics for each cutoff. No claim of current status or purchase intent.'},as_of:asOf,counts,matched,selected:total,unavailable,returned:results.length,results,
  next_cursor:next<total?btoa(JSON.stringify([snapshot.version,filters,expiry,next])):null,expires_at:new Date(expiry).toISOString()}
 }
 

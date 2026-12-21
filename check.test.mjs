@@ -88,7 +88,7 @@ test('monthly evidence and disjoint counts',()=>{
  assert.deepEqual(stats,JSON.parse(read('data/'+month+'/cities.json')));
  const [header,...rows]=read('data/'+month+'/counts.csv').trim().split(/\r?\n/);
  assert.equal(rows.length,stats.cities.length);
- assert.equal(new Set(stats.cities.map(c=>c.city)).size,11);
+ assert.equal(new Set(stats.cities.map(c=>c.city)).size,stats.cities.length);
  for(const c of stats.cities){
    assert.equal(sum(c.states),c.total);
    assert.equal(c.total-c.states.unchecked,c.checked);
@@ -112,7 +112,8 @@ test('every document leads to the same language and a crawlable page',()=>{
    assert.ok(page.includes('https://porchandpaige.com/')&&d.text.includes('Porch & Paige'));
    assert.ok(docs.some(other=>other.key===d.key&&other.lang==='en'));
  }
- assert.equal(docs.filter(d=>d.key.startsWith('current-')).length,18);
+ assert.deepEqual(docs.filter(d=>d.key.startsWith('current-')).map(d=>d.id).sort(),
+   stats.cities.flatMap(c=>[...new Set(['en',c.locale])].map(lang=>'current-'+c.city+'-'+lang)).sort());
  assert.ok(!xml.includes('/explore/'));
 });
 test('search returns a single citation in the right language for a dated question',async()=>{

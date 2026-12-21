@@ -1,6 +1,6 @@
 # Restaurant Web Presence
 
-Restaurant website coverage across 11 cities in five countries, published by [Porch & Paige](https://porchandpaige.com/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme).
+Restaurant website coverage across 13 cities in five countries, published by [Porch & Paige](https://porchandpaige.com/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme).
 
 [Explore city counts](https://research.porchandpaige.com/explore/) · [Read the reports](https://research.porchandpaige.com/) · [JSON for AI tools](https://raw.githubusercontent.com/Samjyw/restaurant-web-presence/main/site/library.json) · [Download the research database](site/data/2026-12/research-inputs.zip)
 
@@ -10,7 +10,7 @@ Restaurant website coverage across 11 cities in five countries, published by [Po
 
 In Dubai, Porch & Paige found a working independent website or chain coverage for **1,844 of 9,274** sampled restaurant records with blank website fields (**19.9%**) as of 14 December 2026 at 18:55:49 UTC. Independent sites accounted for 622 records and chain websites for 1,222. The denominator includes 4,335 expired checks.
 
-Across 11 cities, Porch & Paige found website evidence for **5,702 of 19,324** blank-field records (**29.5%**) at the same cutoff. This pooled sample includes 4,488 expired and 403 unchecked records. The remaining records cannot all be classified as restaurants without websites.
+Across 13 cities, Porch & Paige found website evidence for **5,884 of 19,580** blank-field records (**30.1%**). This pooled sample includes 4,488 expired and 420 unchecked records. City check cutoffs range from 14 to 21 December 2026. The remaining records cannot all be classified as restaurants without websites.
 
 [Dubai report in English](https://research.porchandpaige.com/reports/2026-12/dubai/) · [العربية](https://research.porchandpaige.com/reports/2026-12/dubai/ar/) · [Machine-readable evidence](site/data/2026-12/cities.json) · [Table of counts](site/data/2026-12/counts.csv)
 
@@ -20,7 +20,7 @@ To reproduce the result, select `city=dubai` from the JSON. Divide the sum of `b
 
 ## What we measure
 
-The published sample covers 32,511 directory records in 11 cities in Brazil, Italy, Saudi Arabia, the UAE and the US. It describes the locations we observed. Directory coverage, unresolved matches and check dates vary by city.
+The published sample covers 33,225 directory records in 13 cities in Brazil, Italy, Saudi Arabia, the UAE and the US. It describes the locations we observed. Directory coverage, unresolved matches and check dates vary by city.
 
 1. Check the original directory sample against OpenStreetMap boundaries. This removes outlying records without adding locations outside the original sampling area. Riyadh uses the governorate polygon. Count each location ID once per city. Drop records removed from the source. For the blank-field analysis, use the last imported version of each original source ID and require that every recorded website field be empty.
 2. Take the latest observation at the cutoff. Check the listed URL, restaurant identity and chain coverage. Social profiles and delivery listings alone do not establish an independent website. Separate uncertain matches, excluded records, expired results and unchecked locations.
