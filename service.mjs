@@ -12,7 +12,7 @@ const optional=['address','phone','instagram','facebook','ordering_urls','source
 const choices=['city','cities','country','scope','cuisine','website','has_phone','has_instagram','has_facebook','new_since','relisted_since','checked_since','include','limit_per_city','limit','cursor','format','range'];
 const strings=keys=>Object.fromEntries(keys.split(' ').map(k=>[k,{type:'string'}]));
 const defs={
- list_cities:['List covered cities and dates.',{}],
+ list_cities:['List city slugs and cutoffs. greater-miami excludes Miami city. Select both to cover the full sample.',{}],
  search_leads:['Search current public restaurant candidates. Missing means no independent site identified in scope. Use include for columns. Use cursor with the same filters for the next page.',Object.fromEntries(choices.filter(k=>!['format','range'].includes(k)).map(k=>[k,{type:k.startsWith('has_')?'boolean':k.startsWith('limit')?'integer':'string'}]))],
  get_lead:['Read a current listing by ID.',strings('id'),['id']],
  get_city_stats:['Read full sample counts by status, including unknown and expired.',strings('city cities country scope')],
@@ -171,9 +171,15 @@ async function query(db,a,src,now,exporting){
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
- const aliases={'迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
+ const aliases={'旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const cities=[...new Set(documents.filter(d=>d.key.startsWith('current-')).map(d=>d.key.slice(8)))];
- const place=cities.filter(city=>(' '+words(q).join(' ')+' ').includes(' '+city.replaceAll('-',' ')+' ')||Object.keys(aliases).some(k=>aliases[k]===city&&q.includes(k)));
+ // Match the longer region first. A separate mention of Miami still selects the city.
+ const normalized=words(q.replaceAll('大迈阿密',' greater miami ').replaceAll('迈阿密',' miami ')).join(' ')
+   .replace(/\bgreater miami outside miami city\b/g,'greater miami');
+ const place=cities.filter(city=>{
+   const text=city==='miami'?normalized.replace(/\bgreater miami\b/g,' '):normalized;
+   return (' '+text+' ').includes(' '+city.replaceAll('-',' ')+' ')||Object.keys(aliases).some(k=>aliases[k]===city&&q.includes(k))
+ });
  const date=q.match(/(20\d\d)[年\-\/](\d{1,2})/);
  const months=['january gennaio janeiro يناير','february febbraio fevereiro فبراير','march marzo março مارس','april aprile abril أبريل','may maggio maio مايو','june giugno junho يونيو','july luglio julho يوليو','august agosto أغسطس','september settembre setembro سبتمبر','october ottobre outubro أكتوبر','november novembre novembro نوفمبر','december dicembre dezembro ديسمبر'];
  const year=q.match(/20\d\d/),mi=months.findIndex(s=>words(s).some(w=>words(q).includes(w)));
@@ -181,7 +187,7 @@ function research(a){
  const report=month||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
  const terms=words(q.replace(/数据质量|研究方法|方法论/g,' methodology ')).filter(x=>x.length>1);
  const ranked=documents.map(d=>{
-   if(place.length&&!place.some(city=>d.key.endsWith('-'+city)))return {...d,score:0};
+   if(place.length&&!place.includes(d.key.replace(/^(current|\d{4}-\d{2})-/,'')))return {...d,score:0};
    if(month&&!d.key.startsWith(month+'-'))return {...d,score:0};
    const name=(d.title+' '+d.key+' '+d.aliases).toLowerCase();
    let score=terms.reduce((s,w)=>s+(name.includes(w)?8:d.text.toLowerCase().includes(w)?1:0),0);
@@ -254,7 +260,7 @@ async function mcp(req,env,origin){
  const {id,method,params={}}=msg;
  if(id===undefined)return new Response(null,{status:202});
  let result;
- if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.0.0',title:label,websiteUrl:base+'/'}};
+ if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.1.0',title:label,websiteUrl:base+'/'}};
  else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?publicTools:tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){
@@ -282,7 +288,7 @@ export default {
     const res=await mcp(req,env,u.origin);for(const [k,v] of Object.entries(h))res.headers.set(k,v);return res
    }
    if(req.method!=='GET')fail('Only GET is supported',405);
-   if((path==='/'||path==='/v1')&&env.RESEARCH_ONLY==='yes')return Response.json({name:label,documentation:base+'/developers/',as_of:manifest.as_of,rest:['/v1/cities','/v1/stats','/v1/candidates','/v1/research','/v1/document'],mcp:u.origin+'/mcp',transport:'Streamable HTTP',authentication:'none'},{headers:h});
+   if((path==='/'||path==='/v1')&&env.RESEARCH_ONLY==='yes')return Response.json({name:label,documentation:base+'/developers/',repository:'https://github.com/Samjyw/restaurant-web-presence',as_of:manifest.as_of,rest:['/v1/cities','/v1/stats','/v1/candidates','/v1/research','/v1/document'],mcp:u.origin+'/mcp',transport:'Streamable HTTP',authentication:'none'},{headers:h});
    const a=Object.fromEntries(u.searchParams);
    if(env.RESEARCH_ONLY==='yes')check([...u.searchParams].length===Object.keys(a).length,'Duplicate parameter');
    const name=({'/v1/candidates':'search_candidates','/v1/document':'fetch','/v1/cities':'list_cities','/v1/stats':'get_city_stats','/v1/leads':'search_leads','/v1/download':'search_leads','/v1/research':'search'})[path];

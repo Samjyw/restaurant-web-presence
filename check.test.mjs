@@ -45,7 +45,7 @@ test('dataset geographic coverage matches its downloads',()=>{
  }
 });
 test('website evidence is attributable in each localized report and matches the snapshot',()=>{
- for(const d of docs.filter(d=>d.key!=='method')){
+ for(const d of docs.filter(d=>!['method','overview'].includes(d.key))){
   const slug=d.key.replace(/^(current|\d{4}-\d{2})-/,'');
   const data=d.key.startsWith('current-')?stats:JSON.parse(read('data/'+d.key.slice(0,7)+'/cities.json'));
   const city=data.cities.find(c=>c.city===slug);
@@ -162,4 +162,26 @@ test('document lookup returns the canonical research host',async()=>{
  const doc=await (await request('/v1/document?id=2026-12-dubai-ar',live)).json();
  assert.equal(doc.url,base+'reports/2026-12/dubai/ar/');
  assert.equal(doc.metadata.lang,'ar');
+});
+
+test('city and surrounding area have separate citations and candidate IDs',async()=>{
+ const search=async query=>(await (await request('/v1/research?query='+encodeURIComponent(query),live)).json()).results;
+ for(const [term,slug] of [['Miami','miami'],['Greater Miami','greater-miami'],['大迈阿密','greater-miami'],['迈阿密','miami'],['洛杉矶','los-angeles'],['旧金山','san-francisco'],['Asheville','asheville']]){
+  const hits=await search(term+' 2026-12');
+  assert.deepEqual(hits.map(h=>h.id),['2026-12-'+slug+'-en']);
+ }
+ assert.equal((await search('Miami and Greater Miami 2026-12')).length,2);
+ const data=await (await request('/v1/candidates?cities=miami,greater-miami&limit=100',live)).json();
+ assert.deepEqual(data.counts,Object.fromEntries(stats.cities.filter(c=>['miami','greater-miami'].includes(c.city)).map(c=>[c.city,c.eligible])));
+ const ids=JSON.parse(read('data/candidates.json')).rows.filter(([slug])=>['miami','greater-miami'].includes(slug)).map(row=>row[1]);
+ assert.equal(new Set(ids).size,data.matched);
+});
+
+test('overview citation uses the same pooled sample as the landing page',async()=>{
+ const text=docs.find(d=>d.key==='overview').text;
+ const total=stats.cities.reduce((n,c)=>n+Object.values(c.blank).reduce((a,b)=>a+b,0),0);
+ const positive=stats.cities.reduce((n,c)=>n+(c.blank.working||0)+(c.blank.chain||0),0);
+ const finding=positive.toLocaleString('en-US')+' of '+total.toLocaleString('en-US');
+ assert.ok(text.includes(finding)&&read('index.html').includes(finding));
+ assert.equal((await (await request('/v1/research?query=dataset%20overview',live)).json()).results[0].url,'https://research.porchandpaige.com/');
 });

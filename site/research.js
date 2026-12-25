@@ -4,11 +4,12 @@ const list=document.querySelector('tbody'), msg=document.getElementById('msg'), 
 const q=new URLSearchParams(location.search);
 const add=(el,v)=>{const td=document.createElement('td');td.textContent=v;el.append(td);return td};
 let download;
+const areaCutoffs=new Map();
 async function init(){
  const r=await fetch('../data/cities.json');
  if(!r.ok)throw Error('City counts unavailable');
  const data=await r.json();
- for(const c of data.cities)city.add(new Option(c.name,c.city));
+ for(const c of data.cities){city.add(new Option(c.name,c.city));areaCutoffs.set(c.city,c.as_of)}
  for(const k of fields)statusField.add(new Option(k[0].toUpperCase()+k.slice(1),k));
  for(const id of ['city','state','country']){
    const el=document.getElementById(id);
@@ -31,7 +32,7 @@ async function init(){
     rows.push([c.city,c.country,c.total,n,c.as_of])
    }
    const url=new URL(location.href);url.search=new URLSearchParams(new FormData(form));history.replaceState(null,'',url);
-   msg.textContent=sel.length?sel.length+' cities · '+rows.slice(1).reduce((s,r)=>s+r[3],0).toLocaleString('en-US')+' records in this category · '+data.as_of:'No cities here. Check the selected city and country.';
+   msg.textContent=sel.length?sel.length+(sel.length===1?' area · ':' areas · ')+rows.slice(1).reduce((s,r)=>s+r[3],0).toLocaleString('en-US')+' records in this category · '+data.as_of:'No cities here. Check the selected city and country.';
    if(download)URL.revokeObjectURL(download);
    download=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}));
    document.getElementById('save').href=download;
@@ -91,7 +92,7 @@ byId('prev').onclick=()=>{if(current>0){current--;renderCandidates()}};
 byId('next').onclick=()=>{if((current+1)*pageSize<selection.length){current++;renderCandidates()}};
 function saveCandidates(rows,range){
  const columns=['city','source_id','website','blank','channel','as_of','publisher','terms','inputs'];
- const lines=rows.map(r=>[...r,byId('asof').dateTime,'Porch & Paige','https://research.porchandpaige.com/licenses/','https://research.porchandpaige.com/data/'+byId('asof').dateTime.slice(0,7)+'/research-inputs.zip']);
+ const lines=rows.map(r=>[...r,areaCutoffs.get(r[0]),'Porch & Paige','https://research.porchandpaige.com/licenses/','https://research.porchandpaige.com/data/'+byId('asof').dateTime.slice(0,7)+'/research-inputs.zip']);
  const href=URL.createObjectURL(new Blob([[columns,...lines].map(line=>line.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=href;a.download='candidates-'+range+'.csv';a.click();
  setTimeout(()=>URL.revokeObjectURL(href),30000)

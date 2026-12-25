@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Samjyw/restaurant-web-presence",
   "title": "Restaurant Web Presence by Porch & Paige",
-  "description": "Query restaurant website coverage, directory gaps and multilingual research across 11 cities.",
+  "description": "Query restaurant website coverage, directory gaps and multilingual research across five countries.",
   "repository": {
     "url": "https://github.com/Samjyw/restaurant-web-presence",
     "source": "github"
   },
   "websiteUrl": "https://research.porchandpaige.com/developers/?utm_source=mcp_registry&utm_medium=referral&utm_campaign=restaurant_research",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "remotes": [
     {"type": "streamable-http", "url": "https://api.porchandpaige.com/mcp"}
   ]

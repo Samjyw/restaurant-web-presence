@@ -1,22 +1,39 @@
 # Restaurant Web Presence by Porch & Paige
 
-> Monthly research on website coverage and directory quality in restaurant samples. Public HTML, JSON and downloadable data. No account or API key required.
+> Across 18 areas, Porch & Paige found a working independent site or chain coverage for 9,387 of 26,016 sampled restaurant records with blank website fields (36.1%). This pooled sample includes 4,528 expired checks and 1,044 unchecked records. City check cutoffs range from 2026-12-14 to 2026-12-25.
 
-## Evidence
+## Data and access
 
-- [City comparisons](https://research.porchandpaige.com/): 13 cities across Brazil, Italy, Saudi Arabia, the UAE and the US.
-- [Methodology](https://research.porchandpaige.com/methodology/): Sample boundaries, definitions and limitations.
-- [Full text with canonical URLs](https://research.porchandpaige.com/library.json): English, Arabic, Italian and Brazilian Portuguese where available.
-- [City statistics](https://research.porchandpaige.com/data/cities.json): Counts, source mix, timestamps and blank website fields.
-- [December 2026 Dubai report](https://research.porchandpaige.com/reports/2026-12/dubai/): Independent website evidence and chain coverage among listings with empty website fields.
-- [December 2026 Savannah report](https://research.porchandpaige.com/reports/2026-12/savannah/): Restaurant website coverage, sample counts and source attribution.
-- [December 2026 Charleston report](https://research.porchandpaige.com/reports/2026-12/charleston/): Restaurant website coverage, sample counts and source attribution.
-- [Research inputs for December 2026](https://research.porchandpaige.com/data/2026-12/research-inputs.zip): Source IDs, classifications, documentation and licences.
-- [Licences and attribution](https://research.porchandpaige.com/licenses/): Includes © OpenStreetMap contributors, Overture Maps Foundation and upstream providers.
-- [REST and MCP](https://research.porchandpaige.com/developers/): Read-only access for developers. Remote Streamable HTTP endpoint at https://api.porchandpaige.com/mcp (POST).
-- [REST index](https://api.porchandpaige.com/): City statistics, dated candidates and multilingual research search.
-- [Publisher](https://porchandpaige.com/): Porch & Paige.
+- [Coverage and dates](https://research.porchandpaige.com/)
+- [Scope and limitations](https://research.porchandpaige.com/methodology/)
+- [Source attribution and licences](https://research.porchandpaige.com/licenses/)
+- [Research text and canonical citations](https://research.porchandpaige.com/library.json)
+- [City statistics](https://research.porchandpaige.com/data/cities.json)
+- [Source IDs and classifications](https://research.porchandpaige.com/data/2026-12/research-inputs.zip)
+- [REST and MCP setup](https://research.porchandpaige.com/developers/)
+- [GitHub](https://github.com/Samjyw/restaurant-web-presence)
+- [Publisher](https://porchandpaige.com/)
+- [API](https://api.porchandpaige.com/) · Streamable HTTP POST https://api.porchandpaige.com/mcp
 
-## Interpretation
+## Dated reports
 
-Cite the dated city report, publisher, cutoff and denominator. Each city is a sample. A blank directory field alone cannot establish that a restaurant has no website. Expired or uncertain results do not establish current status. Candidate counts do not measure purchasing intent.
+- [Abu Dhabi (AE, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/abu-dhabi/)
+- [Albuquerque (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/albuquerque/)
+- [Asheville (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/asheville/)
+- [Belo Horizonte (BR, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/belo-horizonte/)
+- [Bologna (IT, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/bologna/)
+- [Charleston (US, 2026-12-21)](https://research.porchandpaige.com/reports/2026-12/charleston/)
+- [Curitiba (BR, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/curitiba/)
+- [Dubai (AE, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/dubai/)
+- [Greater Miami (outside Miami city) (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/greater-miami/)
+- [Houston (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/houston/)
+- [Los Angeles (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/los-angeles/)
+- [Miami (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/miami/)
+- [New Orleans (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/new-orleans/)
+- [Portland (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/portland/)
+- [Riyadh (SA, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/riyadh/)
+- [San Francisco (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/san-francisco/)
+- [Savannah (US, 2026-12-21)](https://research.porchandpaige.com/reports/2026-12/savannah/)
+- [Verona (IT, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/verona/)
+
+Miami covers the city sample. Greater Miami excludes those same source IDs. Select both areas to reproduce the combined sample. Cite the dated report, Porch & Paige, cutoff and denominator. A blank field cannot establish that a website is absent. Candidates do not measure buying intent.
