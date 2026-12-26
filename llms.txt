@@ -37,3 +37,13 @@
 - [Verona (IT, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/verona/)
 
 Miami covers the city sample. Greater Miami excludes those same source IDs. Select both areas to reproduce the combined sample. Cite the dated report, Porch & Paige, cutoff and denominator. A blank field cannot establish that a website is absent. Candidates do not measure buying intent.
+
+## Studies and practical guides
+
+- [Restaurant website statistics by city](https://research.porchandpaige.com/studies/restaurant-website-statistics/)
+- [How to find restaurants without websites for free](https://research.porchandpaige.com/guides/find-restaurants-without-websites/)
+- [Does a blank website field mean a restaurant has no website?](https://research.porchandpaige.com/studies/missing-website-fields/)
+- [How to find businesses without websites using AI and MCP](https://research.porchandpaige.com/guides/find-businesses-without-websites-ai/)
+- [Where do restaurants appear when no independent site is found?](https://research.porchandpaige.com/studies/restaurant-social-media-presence/)
+- [Los Angeles vs. San Francisco restaurant website coverage](https://research.porchandpaige.com/studies/los-angeles-vs-san-francisco/)
+- [How to find restaurants with broken website links](https://research.porchandpaige.com/guides/find-restaurants-with-broken-websites/)
