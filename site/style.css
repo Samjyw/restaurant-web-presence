@@ -47,3 +47,8 @@ pre,code{font-family:Consolas,monospace}pre{background:var(--ink);color:white;pa
 [hidden]{display:none!important}#msg{font-weight:600}.notice{background:#ffedc9;padding:12px}
 @media(max-width:800px){.hero{display:block;padding:40px 0}.hero aside{margin-top:36px}nav{gap:15px;font-size:13px}.grid{grid-template-columns:1fr 1fr}.metrics{font-size:13px}.city{min-width:570px}header{gap:16px}aside{padding:24px}h1{overflow-wrap:anywhere}.metrics strong{font-size:23px}.metrics div{padding:14px 8px}th,td{padding:12px 6px}form{padding:15px}.chart td:nth-child(2){display:none}.chart th{width:56%}footer{flex-direction:column;align-items:flex-start}.opts{gap:10px}#download select{max-width:100%}.hero h1{font-size:clamp(43px,12vw,70px)}.actions{gap:9px}}
 @media(max-width:420px){.grid{grid-template-columns:1fr}.chart th{font-size:14px}.chart td{font-size:12px}nav{gap:12px}.brand{font-size:18px}}
+#studies{padding:0 0 44px}#studies ul{padding-inline-start:20px;line-height:1.6}#studies li{margin:10px 0}
+.formula,#answer{padding:18px 22px;border-inline-start:4px solid var(--green);background:#e9eee1;color:var(--ink)}
+.formula{font:600 clamp(16px,3vw,23px)/1.6 Consolas,monospace}
+.comparison{font-size:15px}.comparison th,.comparison td{white-space:nowrap;padding:12px}
+.comparison tbody th{position:sticky;left:0;background:var(--paper)}

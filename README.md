@@ -17,6 +17,12 @@ Ask your connected assistant *“Compare blank website fields in Los Angeles and
 
 **Star this repository** to find the data and examples again. Use **Watch → Custom → Releases** for release announcements.
 
+## Research questions
+
+- [How many restaurant records have a website in each city?](https://research.porchandpaige.com/studies/restaurant-website-statistics/) · [Los Angeles vs. San Francisco](https://research.porchandpaige.com/studies/los-angeles-vs-san-francisco/)
+- [How can I find restaurants without websites?](https://research.porchandpaige.com/guides/find-restaurants-without-websites/) · [Failed website checks](https://research.porchandpaige.com/guides/find-restaurants-with-broken-websites/) · [Prompts for AI clients](https://research.porchandpaige.com/guides/find-businesses-without-websites-ai/)
+- [Do empty website fields predict missing sites?](https://research.porchandpaige.com/studies/missing-website-fields/) · [Social, ordering and directory links](https://research.porchandpaige.com/studies/restaurant-social-media-presence/)
+
 ## December 2026 expansion
 
 | New sample and report | Records | Checked at least once | Candidates |

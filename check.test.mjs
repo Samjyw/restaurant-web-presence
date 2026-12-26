@@ -45,12 +45,12 @@ test('dataset geographic coverage matches its downloads',()=>{
  }
 });
 test('website evidence is attributable in each localized report and matches the snapshot',()=>{
- for(const d of docs.filter(d=>!['method','overview'].includes(d.key))){
+ for(const d of docs.filter(d=>/^(current|\d{4}-\d{2})-/.test(d.key))){
   const slug=d.key.replace(/^(current|\d{4}-\d{2})-/,'');
   const data=d.key.startsWith('current-')?stats:JSON.parse(read('data/'+d.key.slice(0,7)+'/cities.json'));
   const city=data.cities.find(c=>c.city===slug);
   const b=city.blank,den=Object.values(b).reduce((a,n)=>a+n,0);
-  const summary=d.text.split('\n')[1];
+  const summary=d.text.split('\n')[d.key.startsWith('current-')?2:1];
   const page=read(new URL(d.url).pathname.slice(1)+'index.html');
   assert.ok(summary.includes('Porch & Paige')&&summary.includes(city.as_of.slice(0,10)));
   assert.ok(page.includes('<p id="blank">'+summary.replaceAll('&','&amp;')+'</p>'));
@@ -184,4 +184,76 @@ test('overview citation uses the same pooled sample as the landing page',async()
  const finding=positive.toLocaleString('en-US')+' of '+total.toLocaleString('en-US');
  assert.ok(text.includes(finding)&&read('index.html').includes(finding));
  assert.equal((await (await request('/v1/research?query=dataset%20overview',live)).json()).results[0].url,'https://research.porchandpaige.com/');
+});
+
+const researchQuery=async query=>(await request('/v1/research?query='+encodeURIComponent(query),live)).json();
+test('natural questions resolve aliases, localized reports and clear geographic boundaries',async()=>{
+ for(const [query,id] of [
+   ['How many restaurants in LA have no website?','current-los-angeles-en'],
+   ['Which restaurants in S.F. have a website?','current-san-francisco-en'],
+   ['How do I find restaurants that don’t have a website?','guide-find-en'],
+   ['What percent of restaurants have websites?','study-stats-en'],
+   ['ChatGPT restaurant leads','guide-ai-en'],
+   ['ABQ restaurant list','current-albuquerque-en'],['NOLA website coverage','current-new-orleans-en'],
+   ['New Orleans, LA','current-new-orleans-en'],['Portland, Oregon','current-portland-en'],
+   ['洛杉矶2026年12月月报','2026-12-los-angeles-en'],
+   ['مطاعم بدون موقع في دبي','current-dubai-ar'],
+   ['ristoranti senza sito a Bologna','current-bologna-it'],
+   ['restaurantes sem site em Curitiba','current-curitiba-pt-BR']
+ ]){
+   const {results,unavailable}=await researchQuery(query);
+   assert.equal(results[0]?.id,id,query);
+   assert.deepEqual(unavailable,[],query);
+ }
+ for(const q of ['Portland, ME','Charleston, WV','Miami Beach restaurants','New York restaurants with websites','Phoenix monthly','monthly report for Phoenix','restaurants in NYC','西雅图餐厅没有网站','phoenix restaurants without a website']){
+   const {results,unavailable}=await researchQuery(q);
+   assert.deepEqual(results,[],q);
+   assert.ok(unavailable.length,q);
+ }
+ const mixed=await researchQuery('Compare Seattle and Portland restaurant websites');
+ assert.deepEqual(mixed.unavailable,['seattle']);
+ assert.ok(mixed.results.length&&mixed.results.every(r=>r.id.includes('portland')));
+ assert.deepEqual((await researchQuery('Los Angeles 2025-01 monthly report')).results,[]);
+ assert.deepEqual((await researchQuery('restaurants in LA in 2024')).results,[]);
+ const dated=await researchQuery('Compare LA vs SF in December 2026');
+ assert.deepEqual(dated.results.map(d=>d.id).sort(),['2026-12-los-angeles-en','2026-12-san-francisco-en']);
+});
+test('seven questions lead to an attributable study or guide on the public research host',async()=>{
+ for(const [q,key] of [
+   ['Find restaurants without websites','guide-find'],
+   ['How to check for broken restaurant websites','guide-broken'],
+   ['Find businesses without websites using AI','guide-ai'],
+   ['Does a blank website field mean a restaurant has no website?','study-fields'],
+   ['What share of restaurant listings are on Instagram?','study-channels'],
+   ['Restaurant website statistics by city','study-stats'],
+   ['Compare LA and SF restaurant websites','study-california']
+ ]){
+  const {results,unavailable}=await researchQuery(q);
+  assert.deepEqual(unavailable,[],q);
+  assert.equal(results[0]?.id,key+'-en',q);
+  const paper=await (await request('/v1/document?id='+results[0].id,live)).json();
+  assert.equal(paper.url,results[0].url);
+  assert.match(paper.text,/Porch & Paige/);
+  const path=new URL(paper.url).pathname;
+  const page=read(path.slice(1)+'index.html');
+  assert.ok(page.includes('utm_content='+key));
+  assert.ok(read('llms.txt').includes(paper.url));
+  assert.ok(read('index.html').includes('href="'+path.slice(1)+'"'));
+  assert.equal(JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]).headline,paper.title);
+ }
+});
+test('city filters, date-specific evidence and candidate totals agree across interfaces',async()=>{
+ for(const doc of docs.filter(d=>d.key.startsWith('current-'))){
+   const city=doc.key.slice(8);
+   const page=read(new URL(doc.url).pathname.slice(1)+'index.html');
+   const expected=stats.cities.find(c=>c.city===city);
+   assert.ok(page.includes('<p id="answer">'+doc.text.split('\n')[1].replaceAll('&','&amp;')+'</p>'));
+   for(const status of ['missing','broken']){
+     assert.ok(page.includes('city='+city+'&amp;state='+status));
+     const {matched}=await (await request('/v1/candidates?city='+city+'&website='+status+'&limit=1',live)).json();
+     assert.equal(matched,expected.states[status]);
+   }
+ }
+ const {results}=await (await request('/v1/stats?cities=LA,S.F.',live)).json();
+ assert.deepEqual(results.map(r=>r.city).sort(),['los-angeles','san-francisco']);
 });

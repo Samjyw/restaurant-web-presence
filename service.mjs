@@ -17,7 +17,7 @@ const defs={
  get_lead:['Read a current listing by ID.',strings('id'),['id']],
  get_city_stats:['Read full sample counts by status, including unknown and expired.',strings('city cities country scope')],
  get_download:['Get the latest whole-city CSV or JSON link.',strings('city format'),['city']],
- search:['Find published research and methods. Preserve the question language.',strings('query'),['query']],
+ search:['Find city reports, studies and methods in the question language. Check unavailable locations before citing results. Use list_cities to confirm coverage.',strings('query'),['query']],
  fetch:['Read one public document and its citation URL.',strings('id'),['id']]
 };
 const tools=Object.entries(defs).map(([name,[description,properties,required=[]]])=>({name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false}}));
@@ -84,7 +84,7 @@ async function coverage(db,a){
  if(!cities.length)fail('Coverage unavailable',503);
  check(['city','cities','country','scope'].filter(k=>a[k]).length<=1,'Choose one geographic scope');
  if(a.scope)check(a.scope==='all','Use scope=all');
- const wanted=split(a.cities||a.city).map(slug);
+ const wanted=split(a.cities||a.city).map(city=>citySlug(city));
  const selected=cities.filter(c=>a.country?c.country===a.country.toUpperCase():!wanted.length||wanted.includes(c.city));
  const unavailable=wanted.filter(w=>!selected.some(c=>c.city===w));
  if(!selected.length)fail('No coverage for this location',404);
@@ -168,38 +168,130 @@ async function query(db,a,src,now,exporting){
   page_cursor:token?token+':'+offset:null,next_cursor:pos<ids.length&&token?token+':'+pos:null,
   expires_at:token?new Date(until).toISOString():null,results:entries}
 }
+const shortCities=new Map([['la','los-angeles'],['sf','san-francisco'],['abq','albuquerque'],['nola','new-orleans']]);
+function citySlug(name){
+ const value=slug(name.replaceAll('.',''));
+ return shortCities.get(value)??value;
+}
+
+// Recognize location phrases separately from topic words. An unknown place must
+// never promote an unrelated city because its report contains a common word.
+function requestedPlaces(query,lang,aliases){
+ const covered=manifest.cities.map(c=>c.city);
+ const matched=new Set(), unavailable=new Set();
+ for(const name of ['西雅图','纽约','凤凰城','波士顿','芝加哥','奥斯汀','丹佛','圣地亚哥']){
+   if(query.includes(name))unavailable.add(name);
+ }
+ let text=query.replaceAll('大迈阿密',' greater miami ').replaceAll('迈阿密',' miami ')
+   .replace(/\b(l\.a|s\.f)\.?(?!\w)/gi,abbr=>abbr.replaceAll('.','').toUpperCase());
+ for(const [alias,city] of Object.entries(aliases)){
+   if(text.includes(alias)){matched.add(city);text=text.replaceAll(alias,' @ ')}
+ }
+ // Resolve longer names first. Explicitly distinguish common US namesakes.
+ const regions={
+   portland:['oregon','me|maine'],charleston:['sc|south carolina','wv|west virginia|il|illinois'],
+   miami:['fl|florida','beach|ok|oklahoma|oh|ohio'],savannah:['ga|georgia','tn|tennessee'],
+   'new-orleans':['la|louisiana'],albuquerque:['nm|new mexico'],houston:['tx|texas'],
+   asheville:['nc|north carolina'],'los-angeles':['ca|california'],'san-francisco':['ca|california'],
+   'greater-miami':['fl|florida']
+ };
+ text=text.replace(/\bportland,\s*or\b/gi,'Portland').replace(/\bgreater miami\s*\(?outside miami city\)?/gi,'Greater Miami');
+ for(const city of [...covered].sort((a,b)=>b.length-a.length)){
+   const [region,other]=regions[city]??[];
+   const suffix=region?'(?:,?\\s+('+region+(other?'|'+other:'')+'))?':'';
+   const pattern=new RegExp('\\b'+city.replaceAll('-','[ -]+')+suffix+'\\b','gi');
+   text=text.replace(pattern,(match,state)=>{
+     if(other && new RegExp('^('+other+')$','i').test(state))unavailable.add(match.toLowerCase());
+     else matched.add(city);
+     return ' @ ';
+   });
+ }
+ text=text.replace(/\b(la|sf|abq|nola)\b/gi,(m,_,offset)=>{
+   const left=text.slice(0,offset);
+   if(m.toLowerCase()==='la' && (lang!=='en'||/\bnola,?\s*$/i.test(left)||(/\w,\s*$/.test(left)&&!/\b(?:sf|abq),\s*$/i.test(left))))return m;
+   matched.add(citySlug(m));return ' @ ';
+ });
+ // Only report unmatched terms in location slots. In other contexts return a
+ // general source instead of guessing that an arbitrary word names a city.
+ const tokens=text.match(/@|[\p{L}]+/gu)??[];
+ const boundary=/^(?:find|show|give|list|search|identify|which|what|is|no|me|ai|chatgpt|claude|agent|agents|arabian|italian|mexican|chinese|indian|seafood|best|top|newly|open|cafes?|adoption|analytics|statistics|restaurants?|businesses|by|for|with|without|vs|versus|and|or|in|have|do|does|that|which|using|where|during|from|to|compared|compares?|monthly|reports?|websites?|sites?|coverage|data|status|leads?|list|city|has|are|only|how|show|including|on|as|of|the|a|an|my|us|usa|united|california|texas|florida|oregon|italy|brazil|uae|saudi|small|local|free|all|other|any|your|our|this|each|different|cities|english|arabic|portuguese|italian|csv|json|api|mcp|google|social|directories|instagram|website|web|december|january|february|march|april|may|june|july|august|september|october|november)$/i;
+ for(let i=0;i<tokens.length;i++){
+   const token=tokens[i];
+   if(token==='@'||boundary.test(token)||!/^[a-z]+$/i.test(token))continue;
+   const previous=tokens[i-1]??'';
+   const explicit=/^(in|near|vs|versus|between|em)$/i.test(previous)||
+     (/^for$/i.test(previous)&&/^reports?$/i.test(tokens[i-2]??''))||
+     (/^and$/i.test(previous)&&(tokens[i-2]==='@'||unavailable.size>0));
+   let end=i+1;
+   while(end<tokens.length&&end-i<4&&/^[a-z]+$/i.test(tokens[end])&&!boundary.test(tokens[end]))end++;
+   const named=(/^[A-Z]/.test(token)||/^(monthly|report|restaurants?|businesses)$/i.test(tokens[end]??''))&&
+     (i===0||/^compare$/i.test(previous))&&/^(restaurants?|businesses|vs|versus|and|websites?|monthly|reports?)$/i.test(tokens[end]??'');
+   if(explicit||named){
+     if(!/^(?:about|nearby|number|many|some|all|download|compare|count|counts|rate|local|chain|verified|broken|dead|working|missing|independent|chain|online|digital|blank|directory|data|dataset|total|current|design|restaurant|finding|compare|statistics|how|what|why|does|research|guides?|coverage|countries|general|scope|profiles?|website|ordering|facebook|marketing|both|sample|area|more|maps|italiano|português|inglês)$/i.test(token)){
+       unavailable.add(tokens.slice(i,end).join(' ').toLowerCase());i=end-1;
+     }
+   }
+ }
+ return {place:[...matched],unavailable:[...unavailable]};
+}
+
+function topicKeys(q){
+ if(/dataset overview|overview of|总览/.test(q))return ['overview'];
+ if(/methodology|how (?:do you|does .*?) (?:check|count)|研究方法|方法论|metodologia|منهجية/.test(q))return ['method','overview'];
+ if(/broken|dead (?:links?|sites?)|failed (?:url|website)|失效|链接错误|non funzionante|quebrado/.test(q))return ['guide-broken','method'];
+ if(/blank|false positive|empty field|unlisted|accuracy|accurate|reliable|空白|空字段|误判|数据质量|campo vuoto|campo em branco/.test(q))return ['study-fields','method'];
+ if(/where do restaurants appear|instagram|social media|social profiles?|delivery|ordering|facebook|外卖|社交|点餐|redes sociais|التواصل/.test(q))return ['study-channels','overview'];
+ if(/\b(?:ai|mcp|claude|chatgpt|agent|agents|api)\b|人工智能/.test(q))return ['guide-ai','overview'];
+ if(/statistics|adoption rate|percent(?:age)?|with websites|how many|how often|share of|compare|统计|比例|多少|数量/.test(q))return ['study-stats','overview'];
+ if(/without|(?:do not|don['’]?t|doesn['’]?t|does not) have (?:an? )?(?:independent |own )?(?:web)?site|no (?:independent )?(?:web)?site|missing|leads?|prospect|senza sito|sem site|无网站|没有网站|潜客|بدون موقع/.test(q))return ['guide-find','overview','method'];
+ return ['overview','method'];
+}
+
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
  const aliases={'旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
- const cities=[...new Set(documents.filter(d=>d.key.startsWith('current-')).map(d=>d.key.slice(8)))];
- // Match the longer region first. A separate mention of Miami still selects the city.
- const normalized=words(q.replaceAll('大迈阿密',' greater miami ').replaceAll('迈阿密',' miami ')).join(' ')
-   .replace(/\bgreater miami outside miami city\b/g,'greater miami');
- const place=cities.filter(city=>{
-   const text=city==='miami'?normalized.replace(/\bgreater miami\b/g,' '):normalized;
-   return (' '+text+' ').includes(' '+city.replaceAll('-',' ')+' ')||Object.keys(aliases).some(k=>aliases[k]===city&&q.includes(k))
- });
+ const {place,unavailable}=requestedPlaces(String(a.query).trim(),lang,aliases);
  const date=q.match(/(20\d\d)[年\-\/](\d{1,2})/);
  const months=['january gennaio janeiro يناير','february febbraio fevereiro فبراير','march marzo março مارس','april aprile abril أبريل','may maggio maio مايو','june giugno junho يونيو','july luglio julho يوليو','august agosto أغسطس','september settembre setembro سبتمبر','october ottobre outubro أكتوبر','november novembre novembro نوفمبر','december dicembre dezembro ديسمبر'];
- const year=q.match(/20\d\d/),mi=months.findIndex(s=>words(s).some(w=>words(q).includes(w)));
- const month=date?date[1]+'-'+date[2].padStart(2,'0'):year&&mi>=0?year[0]+'-'+String(mi+1).padStart(2,'0'):null;
- const report=month||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
- const terms=words(q.replace(/数据质量|研究方法|方法论/g,' methodology ')).filter(x=>x.length>1);
- const ranked=documents.map(d=>{
-   if(place.length&&!place.includes(d.key.replace(/^(current|\d{4}-\d{2})-/,'')))return {...d,score:0};
-   if(month&&!d.key.startsWith(month+'-'))return {...d,score:0};
-   const name=(d.title+' '+d.key+' '+d.aliases).toLowerCase();
-   let score=terms.reduce((s,w)=>s+(name.includes(w)?8:d.text.toLowerCase().includes(w)?1:0),0);
-   if(place.length)score+=20;
-   if(score&&(place.length||report)&&d.key!=='method'&&Boolean(report)!==d.key.startsWith('current-'))score+=100;
-   return {...d,score}
- }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score||b.id.localeCompare(a.id));
- const keys=[...new Set(ranked.map(d=>d.key))].slice(0,8);
- return {results:keys.map(key=>{
+ const year=q.match(/20\d\d/)?.[0],terms=new Set(words(q));
+ const mi=months.findIndex(s=>words(s).some(w=>terms.has(w)));
+ const month=date?date[1]+'-'+date[2].padStart(2,'0'):year&&mi>=0?year+'-'+String(mi+1).padStart(2,'0'):null;
+ const historical=year&&year!==manifest.as_of.slice(0,4);
+ const report=month||historical||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
+ const keys=[];
+ if(place.length){
+   const dated=documents.filter(d=>/^\d{4}-\d{2}-/.test(d.key)&&(!year||d.key.startsWith((month||year)+'-')));
+   const comparison=place.includes('los-angeles')&&place.includes('san-francisco');
+   if(!report&&comparison&&place.length===2&&/compare|comparison|\bvs\b|versus|对比|比较/.test(q))keys.push('study-california');
+   if(!report)keys.push(...place.map(city=>'current-'+city));
+   for(const city of place){
+     const key=dated.find(d=>d.key.slice(8)===city)?.key;
+     if(key)keys.push(key);
+   }
+   if(!report){
+     if(comparison)keys.push('study-california');
+     const [topic]=topicKeys(q);
+     if(['guide-broken','study-fields','study-channels','guide-ai'].includes(topic))keys.push(topic);
+   }
+ }else if(!unavailable.length){
+   const topical=topicKeys(q);
+   if(month||report){
+     // An unqualified month is not a request for eight arbitrary cities.
+     if(!historical&&(!month||month===manifest.as_of.slice(0,7)))keys.push('study-stats','overview');
+   }else if(topical[0]!=='overview'||/restaurant|website|site|business|research|report|statistic|lead|directory|dataset|data|coverage|method|blank|social|error|api|mcp|broken|study|ordering|chain|independent|csv|github|prospect|find|餐厅|网站|研究|数据|商户|潜客|مطاعم|ristorant|restaurantes|سجل|موقع|metodologia/.test(q)){
+     keys.push(...topical);
+   }else{
+     unavailable.push(q);
+   }
+ }
+ const results=[];
+ for(const key of new Set(keys)){
    const group=documents.filter(d=>d.key===key);
-   const {id,title,url}=group.find(d=>d.lang===lang)||group.find(d=>d.lang==='en')||group[0];return {id,title,url}
- })}
+   const doc=group.find(d=>d.lang===lang)||group.find(d=>d.lang==='en');
+   if(doc)results.push({id:doc.id,title:doc.title,url:doc.url});
+ }
+ return {results:results.slice(0,8),unavailable};
 }
 async function call(name,a,env,origin,exporting=false){
  if(env.RESEARCH_ONLY==='yes'&&!publicTools.some(t=>t.name===name))fail('This edition contains only research and statistics.',404);
