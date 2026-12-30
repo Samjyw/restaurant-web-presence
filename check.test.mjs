@@ -230,6 +230,9 @@ test('non-date digits retain their spelling, language selection and undated rank
 });
 test('natural questions resolve aliases, localized reports and clear geographic boundaries',async()=>{
  for(const [query,id] of [
+   ['New York restaurants with websites','current-new-york-city-en'],
+   ['restaurants in NYC','current-new-york-city-en'],
+   ['纽约市2026年12月月报','2026-12-new-york-city-en'],
    ['How many restaurants in LA have no website?','current-los-angeles-en'],
    ['Which restaurants in S.F. have a website?','current-san-francisco-en'],
    ['How do I find restaurants that don’t have a website?','guide-find-en'],
@@ -246,7 +249,7 @@ test('natural questions resolve aliases, localized reports and clear geographic 
    assert.equal(results[0]?.id,id,query);
    assert.deepEqual(unavailable,[],query);
  }
- for(const q of ['Portland, ME','Charleston, WV','Miami Beach restaurants','New York restaurants with websites','Phoenix monthly','monthly report for Phoenix','restaurants in NYC','西雅图餐厅没有网站','phoenix restaurants without a website']){
+ for(const q of ['Portland, ME','Charleston, WV','Miami Beach restaurants','New York State restaurants with websites','Phoenix monthly','monthly report for Phoenix','restaurants in Boston','西雅图餐厅没有网站','phoenix restaurants without a website']){
    const {results,unavailable}=await researchQuery(q);
    assert.deepEqual(results,[],q);
    assert.ok(unavailable.length,q);
@@ -297,4 +300,18 @@ test('city filters, date-specific evidence and candidate totals agree across int
  }
  const {results}=await (await request('/v1/stats?cities=LA,S.F.',live)).json();
  assert.deepEqual(results.map(r=>r.city).sort(),['los-angeles','san-francisco']);
+});
+
+test('New York City aliases resolve to one sample and preserve scope and dates',async()=>{
+ const city=stats.cities.find(c=>c.city==='new-york-city');
+ for(const alias of ['NYC','New York','new-york-city','New York City','N.Y.C.']){
+   const query='?city='+encodeURIComponent(alias);
+   const data=await (await request('/v1/stats'+query,live)).json();
+   assert.deepEqual(data.results.map(r=>r.city),[city.city]);
+   assert.equal((await (await request('/v1/candidates'+query+'&limit=1',live)).json()).matched,city.eligible);
+   assert.deepEqual((await researchQuery(alias+' December 2026')).results.map(r=>r.id),['2026-12-new-york-city-en']);
+ }
+ for(const query of ['New York State','纽约州','ولاية نيويورك'])assert.deepEqual((await researchQuery(query)).results,[]);
+ assert.deepEqual((await researchQuery('NYC 2025-12')).results,[]);
+ assert.deepEqual((await researchQuery('NYC vs Seattle')).unavailable,['seattle']);
 });

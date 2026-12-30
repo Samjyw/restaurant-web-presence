@@ -1,6 +1,6 @@
 # Restaurant Web Presence by Porch & Paige
 
-> Across 18 areas, Porch & Paige found a working independent site or chain coverage for 9,387 of 26,016 sampled restaurant records with blank website fields (36.1%). This pooled sample includes 4,528 expired checks and 1,044 unchecked records. City check cutoffs range from 2026-12-14 to 2026-12-25.
+> Across 19 areas, Porch & Paige found a working independent site or chain coverage for 13,234 of 34,212 sampled restaurant records with blank website fields (38.7%). This pooled sample includes 4,754 expired checks and 1,687 unchecked records. City check cutoffs range from 2026-12-14 to 2026-12-30.
 
 ## Data and access
 
@@ -30,6 +30,7 @@
 - [Los Angeles (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/los-angeles/)
 - [Miami (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/miami/)
 - [New Orleans (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/new-orleans/)
+- [New York City (US, 2026-12-30)](https://research.porchandpaige.com/reports/2026-12/new-york-city/)
 - [Portland (US, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/portland/)
 - [Riyadh (SA, 2026-12-14)](https://research.porchandpaige.com/reports/2026-12/riyadh/)
 - [San Francisco (US, 2026-12-25)](https://research.porchandpaige.com/reports/2026-12/san-francisco/)

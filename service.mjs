@@ -168,7 +168,7 @@ async function query(db,a,src,now,exporting){
   page_cursor:token?token+':'+offset:null,next_cursor:pos<ids.length&&token?token+':'+pos:null,
   expires_at:token?new Date(until).toISOString():null,results:entries}
 }
-const shortCities=new Map([['la','los-angeles'],['sf','san-francisco'],['abq','albuquerque'],['nola','new-orleans']]);
+const shortCities=new Map([['la','los-angeles'],['sf','san-francisco'],['abq','albuquerque'],['nola','new-orleans'],['nyc','new-york-city'],['new-york','new-york-city']]);
 function citySlug(name){
  const value=slug(name.replaceAll('.',''));
  return shortCities.get(value)??value;
@@ -179,10 +179,11 @@ function citySlug(name){
 function requestedPlaces(query,lang,aliases){
  const covered=manifest.cities.map(c=>c.city);
  const matched=new Set(), unavailable=new Set();
- for(const name of ['西雅图','纽约','凤凰城','波士顿','芝加哥','奥斯汀','丹佛','圣地亚哥']){
+ for(const name of ['西雅图','凤凰城','波士顿','芝加哥','奥斯汀','丹佛','圣地亚哥']){
    if(query.includes(name))unavailable.add(name);
  }
- let text=query.replaceAll('大迈阿密',' greater miami ').replaceAll('迈阿密',' miami ')
+ let text=query.replace(/纽约州|ولاية نيويورك/g,match=>{unavailable.add(match);return ' @ '})
+   .replaceAll('大迈阿密',' greater miami ').replaceAll('迈阿密',' miami ')
    .replace(/\b(l\.a|s\.f)\.?(?!\w)/gi,abbr=>abbr.replaceAll('.','').toUpperCase());
  for(const [alias,city] of Object.entries(aliases)){
    if(text.includes(alias)){matched.add(city);text=text.replaceAll(alias,' @ ')}
@@ -193,8 +194,10 @@ function requestedPlaces(query,lang,aliases){
    miami:['fl|florida','beach|ok|oklahoma|oh|ohio'],savannah:['ga|georgia','tn|tennessee'],
    'new-orleans':['la|louisiana'],albuquerque:['nm|new mexico'],houston:['tx|texas'],
    asheville:['nc|north carolina'],'los-angeles':['ca|california'],'san-francisco':['ca|california'],
-   'greater-miami':['fl|florida']
+   'greater-miami':['fl|florida'],'new-york-city':['ny']
  };
+ text=text.replace(/\bnew[ -]york[ -]state\b/gi,match=>{unavailable.add(match.toLowerCase());return ' @ '})
+   .replace(/\b(?:n\.?y\.?c\.?|new[ -]york(?:[ -]city)?)(?!\w)/gi,'New York City');
  text=text.replace(/\bportland,\s*or\b/gi,'Portland').replace(/\bgreater miami\s*\(?outside miami city\)?/gi,'Greater Miami');
  for(const city of [...covered].sort((a,b)=>b.length-a.length)){
    const [region,other]=regions[city]??[];
@@ -250,7 +253,7 @@ function topicKeys(q){
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
- const aliases={'旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
+ const aliases={'纽约市':'new-york-city','纽约':'new-york-city','نيويورك':'new-york-city','旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const {place,unavailable}=requestedPlaces(String(a.query).trim(),lang,aliases);
  // Normalize Arabic-Indic and Eastern Arabic-Indic digits only for date extraction.
  const dateQuery=q.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,digit=>{
