@@ -187,6 +187,47 @@ test('overview citation uses the same pooled sample as the landing page',async()
 });
 
 const researchQuery=async query=>(await request('/v1/research?query='+encodeURIComponent(query),live)).json();
+test('REST and MCP restrict Arabic research to the requested year or month in all three digit sets',async()=>{
+ const december=['2026-12-dubai-ar'];
+ const cases=[
+   ['تقرير دبي ديسمبر 2٠۲٦ عن مواقع المطاعم',december],
+   ['دبي ٢0۲٦-۱2',december],['دبي 2٠۲٥/١۲',[]],
+   ['دبي نوفمبر ٢٠٢٦',[]],['دبي ۲۰۲۶-۱۳',[]],['دبي ٢٠٢٦-١٢٠',[]],
+   ['ديسمبر ٢٠٢٥',[]],['۲۰۲۶-۱۱',[]],
+   ['دبي ۲۰۲۶-۱',[]],['دبي ٢٠٢٦-٠١',[]],
+   ['ristoranti Bologna dicembre 2026',['2026-12-bologna-it']],
+   ['restaurantes Curitiba dezembro 2026',['2026-12-curitiba-pt-BR']],
+   ['Dubai December 2026',['2026-12-dubai-en']],['Dubai December 2025',[]],
+   ['Dubai 2026',['2026-12-dubai-en']],['Dubai 2026-01',[]],
+   ['تقرير دبي عن مواقع المطاعم',['current-dubai-ar',...december]],
+   ['دبي ١٢٠٢٥٠',['current-dubai-ar',...december]]
+ ];
+ for(const [past,year,month,missing] of [['2025','2026','12','11'],['٢٠٢٥','٢٠٢٦','١٢','١١'],['۲۰۲۵','۲۰۲۶','۱۲','۱۱']]){
+   for(const [y,expected] of [[past,[]],[year,december]]){
+     cases.push(['تقرير دبي ديسمبر '+y+' عن مواقع المطاعم',expected],['دبي '+y,expected]);
+     for(const separator of ['-','/','年'])cases.push(['دبي '+y+separator+month,expected]);
+   }
+   cases.push(['دبي '+year+'-'+missing,[]]);
+ }
+ for(const [query,expected] of cases){
+   const res=await request('/v1/research?query='+encodeURIComponent(query),live);
+   assert.equal(res.status,200,query);
+   const data=await res.json();
+   assert.deepEqual(data.results.map(r=>r.id),expected,query);
+   assert.deepEqual(data.unavailable,[],query);
+   const reply=await request('/mcp',live,{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search',arguments:{query}}})});
+   assert.equal(reply.status,200,query);
+   const {result}=await reply.json();
+   assert.deepEqual(result.structuredContent,data,query);
+   assert.deepEqual(JSON.parse(result.content[0].text),data,query);
+ }
+});
+test('non-date digits retain their spelling, language selection and undated ranking',async()=>{
+ assert.deepEqual(await researchQuery('١٢۳'),{results:[],unavailable:['١٢۳']});
+ assert.deepEqual(await researchQuery('Dubai ٣'),await researchQuery('دبي'));
+ assert.deepEqual(await researchQuery('Compare LA vs SF 120250'),await researchQuery('Compare LA vs SF'));
+});
 test('natural questions resolve aliases, localized reports and clear geographic boundaries',async()=>{
  for(const [query,id] of [
    ['How many restaurants in LA have no website?','current-los-angeles-en'],
