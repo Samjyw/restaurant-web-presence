@@ -252,13 +252,18 @@ function research(a){
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
  const aliases={'旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const {place,unavailable}=requestedPlaces(String(a.query).trim(),lang,aliases);
- const date=q.match(/(20\d\d)[年\-\/](\d{1,2})/);
+ // Normalize Arabic-Indic and Eastern Arabic-Indic digits only for date extraction.
+ const dateQuery=q.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,digit=>{
+   const code=digit.charCodeAt(0);
+   return String(code-(code>=0x06f0?0x06f0:0x0660));
+ });
+ const date=dateQuery.match(/(?<!\d)(20\d\d)[年\-\/](\d+)/);
  const months=['january gennaio janeiro يناير','february febbraio fevereiro فبراير','march marzo março مارس','april aprile abril أبريل','may maggio maio مايو','june giugno junho يونيو','july luglio julho يوليو','august agosto أغسطس','september settembre setembro سبتمبر','october ottobre outubro أكتوبر','november novembre novembro نوفمبر','december dicembre dezembro ديسمبر'];
- const year=q.match(/20\d\d/)?.[0],terms=new Set(words(q));
+ const year=date?.[1]??dateQuery.match(/(?<!\d)20\d\d(?!\d)/)?.[0],terms=new Set(words(q));
  const mi=months.findIndex(s=>words(s).some(w=>terms.has(w)));
  const month=date?date[1]+'-'+date[2].padStart(2,'0'):year&&mi>=0?year+'-'+String(mi+1).padStart(2,'0'):null;
  const historical=year&&year!==manifest.as_of.slice(0,4);
- const report=month||historical||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
+ const report=year||/月报|月度|شهري|الشهر|monthly|mensal|mensile/.test(q);
  const keys=[];
  if(place.length){
    const dated=documents.filter(d=>/^\d{4}-\d{2}-/.test(d.key)&&(!year||d.key.startsWith((month||year)+'-')));
@@ -276,7 +281,7 @@ function research(a){
    }
  }else if(!unavailable.length){
    const topical=topicKeys(q);
-   if(month||report){
+   if(report){
      // An unqualified month is not a request for eight arbitrary cities.
      if(!historical&&(!month||month===manifest.as_of.slice(0,7)))keys.push('study-stats','overview');
    }else if(topical[0]!=='overview'||/restaurant|website|site|business|research|report|statistic|lead|directory|dataset|data|coverage|method|blank|social|error|api|mcp|broken|study|ordering|chain|independent|csv|github|prospect|find|餐厅|网站|研究|数据|商户|潜客|مطاعم|ristorant|restaurantes|سجل|موقع|metodologia/.test(q)){
