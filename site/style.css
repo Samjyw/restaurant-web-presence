@@ -52,3 +52,5 @@ pre,code{font-family:Consolas,monospace}pre{background:var(--ink);color:white;pa
 .formula{font:600 clamp(16px,3vw,23px)/1.6 Consolas,monospace}
 .comparison{font-size:15px}.comparison th,.comparison td{white-space:nowrap;padding:12px}
 .comparison tbody th{position:sticky;left:0;background:var(--paper)}
+#run-example[hidden]{display:none}
+#example-result{white-space:pre-wrap;overflow-wrap:anywhere}

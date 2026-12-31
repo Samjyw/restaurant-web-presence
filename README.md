@@ -19,6 +19,7 @@ Ask your connected assistant *“Compare blank website fields in Los Angeles and
 
 ## Research questions
 
+- [New York City study · How often do blank directory fields hide working restaurant websites?](https://research.porchandpaige.com/studies/new-york-city-restaurant-websites/) · [Run a live example](https://research.porchandpaige.com/developers/#try)
 - [How many restaurant records have a website in each city?](https://research.porchandpaige.com/studies/restaurant-website-statistics/) · [Los Angeles vs. San Francisco](https://research.porchandpaige.com/studies/los-angeles-vs-san-francisco/)
 - [How can I find restaurants without websites?](https://research.porchandpaige.com/guides/find-restaurants-without-websites/) · [Failed website checks](https://research.porchandpaige.com/guides/find-restaurants-with-broken-websites/) · [Prompts for AI clients](https://research.porchandpaige.com/guides/find-businesses-without-websites-ai/)
 - [Do empty website fields predict missing sites?](https://research.porchandpaige.com/studies/missing-website-fields/) · [Social, ordering and directory links](https://research.porchandpaige.com/studies/restaurant-social-media-presence/)

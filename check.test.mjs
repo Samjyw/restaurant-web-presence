@@ -262,7 +262,7 @@ test('natural questions resolve aliases, localized reports and clear geographic 
  const dated=await researchQuery('Compare LA vs SF in December 2026');
  assert.deepEqual(dated.results.map(d=>d.id).sort(),['2026-12-los-angeles-en','2026-12-san-francisco-en']);
 });
-test('seven questions lead to an attributable study or guide on the public research host',async()=>{
+test('eight questions lead to an attributable study or guide on the public research host',async()=>{
  for(const [q,key] of [
    ['Find restaurants without websites','guide-find'],
    ['How to check for broken restaurant websites','guide-broken'],
@@ -270,7 +270,8 @@ test('seven questions lead to an attributable study or guide on the public resea
    ['Does a blank website field mean a restaurant has no website?','study-fields'],
    ['What share of restaurant listings are on Instagram?','study-channels'],
    ['Restaurant website statistics by city','study-stats'],
-   ['Compare LA and SF restaurant websites','study-california']
+   ['Compare LA and SF restaurant websites','study-california'],
+   ['NYC study of blank website fields','study-nyc']
  ]){
   const {results,unavailable}=await researchQuery(q);
   assert.deepEqual(unavailable,[],q);
@@ -314,4 +315,63 @@ test('New York City aliases resolve to one sample and preserve scope and dates',
  for(const query of ['New York State','纽约州','ولاية نيويورك'])assert.deepEqual((await researchQuery(query)).results,[]);
  assert.deepEqual((await researchQuery('NYC 2025-12')).results,[]);
  assert.deepEqual((await researchQuery('NYC vs Seattle')).unavailable,['seattle']);
+});
+
+test('NYC study, developer example and MCP agree with the published snapshot',async()=>{
+ const ny=stats.cities.find(c=>c.city==='new-york-city');
+ const blank=Object.values(ny.blank).reduce((n,v)=>n+v,0);
+ const positive=ny.blank.working+ny.blank.chain;
+ const rpc=async(name,args)=>(await (await request('/mcp',live,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})})).json()).result.structuredContent;
+ const query='How many NYC restaurants have websites despite a blank directory field?';
+ const {results}=await rpc('search',{query});
+ assert.equal(results[0].id,'study-nyc-en');
+ const paper=await rpc('fetch',{id:results[0].id});
+ const finding=positive.toLocaleString('en-US')+' of '+blank.toLocaleString('en-US');
+ assert.ok(paper.text.includes(finding)&&paper.text.includes((100*positive/blank).toFixed(1)+'%'));
+ assert.deepEqual((await researchQuery('NYC blank field study 2025')).results,[]);
+ const example=read('developers/index.html').match(/id="example-url" href="([^"]+)"/)[1].replaceAll('&amp;','&');
+ const url=new URL(example);
+ const data=await (await request(url.pathname+url.search,live)).json();
+ assert.equal(data.matched,ny.states.missing);
+ assert.equal(data.results.length,3);
+});
+test('usage separates protocol traffic, actual calls and failures with bounded labels',async()=>{
+ const points=[];
+ const env={...live,USAGE:{writeDataPoint:p=>points.push(p)}};
+ const rpc=(method,params={},id=1)=>request('/mcp',env,{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'ExampleBot/secret'},
+   body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
+ await request('/v1/stats?city=NYC',env,{headers:{'X-PP-QA':'1'}});
+ await request('/v1/research?query=Dubai%202025',env);
+ await rpc('initialize');
+ await rpc('tools/list');
+ await rpc('tools/call',{name:'search',arguments:{query:'NYC blank fields'}});
+ await rpc('tools/call',{name:'search',arguments:{query:'Dubai 2025'}});
+ await rpc('tools/call',{name:'fetch',arguments:{id:'private'}});
+ await rpc('tools/call',{name:'unknown-private-tool'});
+ await rpc('private-method');
+ await request('/v1/cities',{...env,READ_LIMIT:{limit:()=>({success:false})}});
+ await request('/v1/cities',env,{method:'OPTIONS'});
+ const expected=[
+  ['rest','get_city_stats','success','qa'],['rest','search','empty','unclassified'],
+  ...[['initialize','success'],['tools/list','success'],['search','success'],['search','empty'],
+    ['fetch','invalid'],['unknown_tool','invalid'],['other','invalid']].map(pair=>['mcp',...pair,'automation']),
+  ['rest','other','rate_limited','unclassified']
+ ];
+ assert.deepEqual(points,expected.map(blobs=>({indexes:[blobs[0]],blobs,doubles:[1]})));
+ assert.equal((await request('/v1/cities',{...env,USAGE:{writeDataPoint(){throw Error()}}})).status,200);
+});
+
+test('page actions are limited to known pages, actions and research origin',async()=>{
+ const points=[];
+ const env={...live,USAGE:{writeDataPoint:p=>points.push(p.blobs)}};
+ const init={method:'POST',headers:{Origin:'https://research.porchandpaige.com'}};
+ const event='/events/developers/example_ok';
+ assert.equal((await request(event,env,init)).status,204);
+ assert.deepEqual(points[0],['web','developers','example_ok','unclassified']);
+ for(const path of [event+'?private',event+'/extra','/events/other/private']){
+  assert.equal((await request(path,env,init)).status,404);
+ }
+ assert.equal((await request(event,env,{method:'POST'})).status,404);
+ assert.ok(points.slice(1).every(p=>p[1]==='other'&&p[2]==='invalid'));
 });

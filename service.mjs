@@ -272,6 +272,7 @@ function research(a){
    const dated=documents.filter(d=>/^\d{4}-\d{2}-/.test(d.key)&&(!year||d.key.startsWith((month||year)+'-')));
    const comparison=place.includes('los-angeles')&&place.includes('san-francisco');
    if(!report&&comparison&&place.length===2&&/compare|comparison|\bvs\b|versus|对比|比较/.test(q))keys.push('study-california');
+   if(!report&&place.length===1&&place[0]==='new-york-city'&&/blank|empty field|study|空白|研究/.test(q))keys.push('study-nyc');
    if(!report)keys.push(...place.map(city=>'current-'+city));
    for(const city of place){
      const key=dated.find(d=>d.key.slice(8)===city)?.key;
@@ -348,7 +349,17 @@ function csv(rows,licences){
  }
  return '\uFEFF'+[keys,...rows.map(r=>keys.map(k=>r[k]))].map(line=>line.map(cell).join(',')).join('\r\n')
 }
-async function mcp(req,env,origin){
+// Keep dimensions bounded. Never send names supplied by a caller, request text or identifiers.
+function recordUsage(req,env,metric){
+ if(!env.USAGE||env.RESEARCH_ONLY!=='yes'||req.method==='OPTIONS')return;
+ try{
+  const client=req.headers.get('X-PP-QA')==='1'?'qa':
+   /bot|probe|indexer|crawler|liveness|collector|mcpwatch|glama|sentineloracle|healthcheck/i.test(req.headers.get('user-agent')||'')?'automation':'unclassified';
+  env.USAGE.writeDataPoint({indexes:[metric.protocol],blobs:[metric.protocol,metric.operation,metric.outcome,client],doubles:[1]});
+ }catch{} // Analytics must never change the response.
+}
+const outcome=data=>data.results?.length===0?'empty':'success';
+async function mcp(req,env,origin,metric){
  if(req.method!=='POST')return new Response(null,{status:405,headers:{Allow:'POST'}});
  if(!req.headers.get('content-type')?.includes('application/json'))fail('JSON required',415);
  const reader=req.body?.getReader();check(reader,'Missing message');
@@ -358,22 +369,27 @@ async function mcp(req,env,origin){
  try{msg=JSON.parse(s+buf.decode())}catch{fail('Invalid JSON')}
  check(msg?.jsonrpc==='2.0'&&typeof msg.method==='string','Invalid request');
  const {id,method,params={}}=msg;
- if(id===undefined)return new Response(null,{status:202});
+ if(id===undefined){metric.operation='notification';metric.outcome='accepted';return new Response(null,{status:202})}
+ if(['initialize','tools/list','ping'].includes(method))metric.operation=method;
  let result;
  if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.1.0',title:label,websiteUrl:base+'/'}};
  else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?publicTools:tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){
   try{
+   metric.operation=publicTools.find(t=>t.name===params?.name)?.name||'unknown_tool';
    const data=await call(params.name,params.arguments||{},env,origin);
+   metric.outcome=outcome(data);
    result={structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]};
   }catch(e){if(!e.status)throw e;result={isError:true,content:[{type:'text',text:e.message}]}}
  }else return Response.json({jsonrpc:'2.0',id,error:{code:-32601,message:'Method not found'}});
+ if(method!=='tools/call')metric.outcome='success';
  return Response.json({jsonrpc:'2.0',id,result})
 }
 export default {
  async fetch(req,env){
   const u=new URL(req.url),path=u.pathname,o=req.headers.get('origin');
+  const metric={protocol:path==='/mcp'?'mcp':'rest',operation:'other',outcome:'invalid'};
   const h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type, MCP-Protocol-Version','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex'};
   try{
    if(path==='/mcp'&&o&&o!==u.origin)fail('Origin unavailable',403);
@@ -384,18 +400,30 @@ export default {
    const limiter=bulk?env.DOWNLOAD_LIMIT:env.READ_LIMIT;
    if(!limiter&&env.PREVIEW!=='1')fail('Traffic safeguards unavailable',503);
    if(limiter&&!(await limiter.limit({key:req.headers.get('CF-Connecting-IP')||'anonymous'})).success)fail('Rate limited. Retry in 60 seconds.',429);
+   if(path.startsWith('/events/')&&env.RESEARCH_ONLY==='yes'){
+    metric.protocol='web';
+    const event=/^\/events\/(developers|guide-find|study-nyc)\/(github|porch|example_ok|explorer)$/.exec(path);
+    if(!event||req.method!=='POST'||o!==base||u.search)fail('Unknown path',404);
+    metric.operation=event[1];metric.outcome=event[2];
+    return new Response(null,{status:204,headers:h})
+   }
    if(path==='/mcp'){
-    const res=await mcp(req,env,u.origin);for(const [k,v] of Object.entries(h))res.headers.set(k,v);return res
+    const res=await mcp(req,env,u.origin,metric);for(const [k,v] of Object.entries(h))res.headers.set(k,v);return res
    }
    if(req.method!=='GET')fail('Only GET is supported',405);
-   if((path==='/'||path==='/v1')&&env.RESEARCH_ONLY==='yes')return Response.json({name:label,documentation:base+'/developers/',repository:'https://github.com/Samjyw/restaurant-web-presence',as_of:manifest.as_of,rest:['/v1/cities','/v1/stats','/v1/candidates','/v1/research','/v1/document'],mcp:u.origin+'/mcp',transport:'Streamable HTTP',authentication:'none'},{headers:h});
+   if((path==='/'||path==='/v1')&&env.RESEARCH_ONLY==='yes'){
+    metric.operation='index';metric.outcome='success';
+    return Response.json({name:label,documentation:base+'/developers/',repository:'https://github.com/Samjyw/restaurant-web-presence',as_of:manifest.as_of,rest:['/v1/cities','/v1/stats','/v1/candidates','/v1/research','/v1/document'],mcp:u.origin+'/mcp',transport:'Streamable HTTP',authentication:'none'},{headers:h});
+   }
    const a=Object.fromEntries(u.searchParams);
    if(env.RESEARCH_ONLY==='yes')check([...u.searchParams].length===Object.keys(a).length,'Duplicate parameter');
    const name=({'/v1/candidates':'search_candidates','/v1/document':'fetch','/v1/cities':'list_cities','/v1/stats':'get_city_stats','/v1/leads':'search_leads','/v1/download':'search_leads','/v1/research':'search'})[path];
    if(path.startsWith('/v1/leads/'))return Response.json(await call('get_lead',{id:path.slice(10)},env,u.origin),{headers:h});
    if(!name)fail('Unknown path',404);
+   metric.operation=name;
    if(bulk)check(['csv','json'].includes(a.format||'csv'),'Choose csv or json');
    const data=await call(name,a,env,u.origin,bulk);
+   metric.outcome=outcome(data);
    if(bulk){
      const json=a.format==='json';
      h.Link=notices.files.map(url=>'<'+url+'>; rel="describedby"').join(', ');
@@ -406,8 +434,9 @@ export default {
    }
    return Response.json(data,{headers:h})
   }catch(e){
+   metric.outcome=e.status===429?'rate_limited':e.status===403?'blocked':e.status<500?'invalid':'error';
    if(e.status===429)h['Retry-After']='60';
    return Response.json({error:e.status?e.message:'Temporarily unavailable'},{status:e.status||503,headers:h})
-  }
+  }finally{recordUsage(req,env,metric)}
  }
 }
