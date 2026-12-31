@@ -358,7 +358,7 @@ test('usage separates protocol traffic, actual calls and failures with bounded l
     ['fetch','invalid'],['unknown_tool','invalid'],['other','invalid']].map(pair=>['mcp',...pair,'automation']),
   ['rest','other','rate_limited','unclassified']
  ];
- assert.deepEqual(points,expected.map(blobs=>({indexes:[blobs[0]],blobs,doubles:[1]})));
+ assert.deepEqual(points,expected.map(blobs=>({indexes:[blobs.join('/')],blobs,doubles:[1]})));
  assert.equal((await request('/v1/cities',{...env,USAGE:{writeDataPoint(){throw Error()}}})).status,200);
 });
 

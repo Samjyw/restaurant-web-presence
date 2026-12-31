@@ -355,7 +355,9 @@ function recordUsage(req,env,metric){
  try{
   const client=req.headers.get('X-PP-QA')==='1'?'qa':
    /bot|probe|indexer|crawler|liveness|collector|mcpwatch|glama|sentineloracle|healthcheck/i.test(req.headers.get('user-agent')||'')?'automation':'unclassified';
-  env.USAGE.writeDataPoint({indexes:[metric.protocol],blobs:[metric.protocol,metric.operation,metric.outcome,client],doubles:[1]});
+  // Sample within one counter so discovery bursts do not obscure less frequent queries.
+  const blobs=[metric.protocol,metric.operation,metric.outcome,client];
+  env.USAGE.writeDataPoint({indexes:[blobs.join('/')],blobs,doubles:[1]});
  }catch{} // Analytics must never change the response.
 }
 const outcome=data=>data.results?.length===0?'empty':'success';
