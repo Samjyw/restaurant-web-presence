@@ -42,6 +42,7 @@ Miami covers the city sample. Greater Miami excludes those same source IDs. Sele
 ## Studies and practical guides
 
 - [Restaurant website statistics by city](https://research.porchandpaige.com/studies/restaurant-website-statistics/)
+- [How many NYC restaurants have websites despite a blank directory field?](https://research.porchandpaige.com/studies/new-york-city-restaurant-websites/)
 - [How to find restaurants without websites for free](https://research.porchandpaige.com/guides/find-restaurants-without-websites/)
 - [Does a blank website field mean a restaurant has no website?](https://research.porchandpaige.com/studies/missing-website-fields/)
 - [How to find businesses without websites using AI and MCP](https://research.porchandpaige.com/guides/find-businesses-without-websites-ai/)
