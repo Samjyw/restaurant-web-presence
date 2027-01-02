@@ -1,13 +1,13 @@
 const sourcePage = document.currentScript.dataset.page;
 function countAction(action) {
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (navigator.globalPrivacyControl || [navigator.doNotTrack, window.doNotTrack].some(v => v === '1' || v === 'yes')) return;
   fetch('https://api.porchandpaige.com/events/' + sourcePage + '/' + action, {
     method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer'
   }).catch(() => {});
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href]');
-  if (!link || event.defaultPrevented) return;
+  if (!event.isTrusted || document.visibilityState !== 'visible' || !link || event.defaultPrevented) return;
   if (link.hostname === 'github.com') countAction('github');
   if (link.hostname === 'porchandpaige.com') countAction('porch');
   if (link.origin === location.origin && link.pathname === '/explore/') countAction('explorer');
