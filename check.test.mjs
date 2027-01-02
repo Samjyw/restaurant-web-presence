@@ -262,7 +262,7 @@ test('natural questions resolve aliases, localized reports and clear geographic 
  const dated=await researchQuery('Compare LA vs SF in December 2026');
  assert.deepEqual(dated.results.map(d=>d.id).sort(),['2026-12-los-angeles-en','2026-12-san-francisco-en']);
 });
-test('eight questions lead to an attributable study or guide on the public research host',async()=>{
+test('topic questions lead to an attributable study or guide on the public research host',async()=>{
  for(const [q,key] of [
    ['poi data restaurants','study-poi'],
    ['Restaurant points of interest dataset','study-poi'],

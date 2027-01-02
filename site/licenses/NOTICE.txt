@@ -9,7 +9,7 @@ Overture Maps Foundation, https://overturemaps.org/ (Places). See https://docs.o
 
 Where Foursquare contributes to Overture Places, retain Apache-2.0.txt and Foursquare-NOTICE.txt. Copyright 2024 Foursquare Labs, Inc. All rights reserved. Overture transformed Foursquare data to its schema. The attached current provider notice carries its own date.
 
-Changes by Porch & Paige in the December 2026 research build
+Changes by Porch & Paige in the research database
 
 Selected food-service records within defined areas, matched source IDs to locations, normalized names and fields, classified website observations at a cutoff, omitted unverified fields and computed aggregate counts. Coverage and classifications are our observations. No endorsement by any source is implied.
 
