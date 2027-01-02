@@ -290,7 +290,7 @@ test('topic questions lead to an attributable study or guide on the public resea
  }
 });
 test('new samples, January reports and historical cutoffs stay distinct',async()=>{
- for(const [name,slug] of [['芝加哥','chicago'],['费城','philadelphia'],['波士顿','boston'],['西雅图','seattle']]){
+ for(const [name,slug] of [['芝加哥','chicago'],['费城','philadelphia'],['波士顿','boston'],['西雅图','seattle'],['亚特兰大','atlanta']]){
   assert.equal((await researchQuery(name+'没有网站的餐厅')).results[0].id,'current-'+slug+'-en');
   assert.equal((await researchQuery(slug+' monthly report')).results[0].id,'2027-01-'+slug+'-en');
   assert.deepEqual((await researchQuery(slug+' December 2026')).results,[]);

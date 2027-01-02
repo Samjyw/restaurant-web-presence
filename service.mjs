@@ -190,7 +190,7 @@ function requestedPlaces(query,lang,aliases){
  }
  // Resolve longer names first. Explicitly distinguish common US namesakes.
  const regions={
-   chicago:['il|illinois'],seattle:['wa|washington'],boston:['ma|massachusetts','uk|lincolnshire|england'],philadelphia:['pa|pennsylvania','ms|mississippi'],
+   atlanta:['ga|georgia','tx|texas'],chicago:['il|illinois'],seattle:['wa|washington'],boston:['ma|massachusetts','uk|lincolnshire|england'],philadelphia:['pa|pennsylvania','ms|mississippi'],
    portland:['oregon','me|maine'],charleston:['sc|south carolina','wv|west virginia|il|illinois'],
    miami:['fl|florida','beach|ok|oklahoma|oh|ohio'],savannah:['ga|georgia','tn|tennessee'],
    'new-orleans':['la|louisiana'],albuquerque:['nm|new mexico'],houston:['tx|texas'],
@@ -255,7 +255,7 @@ function topicKeys(q){
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
- const aliases={'西雅图':'seattle','芝加哥':'chicago','费城':'philadelphia','波士顿':'boston','纽约市':'new-york-city','纽约':'new-york-city','نيويورك':'new-york-city','旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
+ const aliases={'亚特兰大':'atlanta','西雅图':'seattle','芝加哥':'chicago','费城':'philadelphia','波士顿':'boston','纽约市':'new-york-city','纽约':'new-york-city','نيويورك':'new-york-city','旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const {place,unavailable}=requestedPlaces(String(a.query).trim(),lang,aliases);
  // Normalize Arabic-Indic and Eastern Arabic-Indic digits only for date extraction.
  const dateQuery=q.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,digit=>{
@@ -376,7 +376,7 @@ async function mcp(req,env,origin,metric){
  if(id===undefined){metric.operation='notification';metric.outcome='accepted';return new Response(null,{status:202})}
  if(['initialize','tools/list','ping'].includes(method))metric.operation=method;
  let result;
- if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.3.0',title:label,websiteUrl:base+'/'}};
+ if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.3.1',title:label,websiteUrl:base+'/'}};
  else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?publicTools:tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){

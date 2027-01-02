@@ -1,6 +1,6 @@
 # Restaurant Web Presence
 
-**Free restaurant website dataset, REST API and MCP server** by [Porch & Paige](https://porchandpaige.com/research/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme). Compare independent websites, chain coverage and failed URL checks in **73,367 directory records across 23 areas in five countries**. No signup or API key.
+**Free restaurant website dataset, REST API and MCP server** by [Porch & Paige](https://porchandpaige.com/research/?utm_source=github&utm_medium=referral&utm_campaign=restaurant_research&utm_content=readme). Compare independent websites, chain coverage and failed URL checks in **74,616 directory records across 24 areas in five countries**. No signup or API key.
 
 [Explore the data](https://research.porchandpaige.com/explore/) · [City reports](https://research.porchandpaige.com/) · [CSV counts](https://research.porchandpaige.com/data/2027-01/counts.csv) · [JSON](https://research.porchandpaige.com/data/cities.json) · [Full inputs (ZIP)](https://research.porchandpaige.com/data/2027-01/research-inputs.zip)
 
@@ -32,6 +32,7 @@ Ask your connected assistant *“Compare blank website fields in Los Angeles and
 | [Philadelphia](https://research.porchandpaige.com/reports/2027-01/philadelphia/) | 1,931 | 724 | 167 | 2 | 169 |
 | [Boston](https://research.porchandpaige.com/reports/2027-01/boston/) | 1,642 | 634 | 79 | 3 | 82 |
 | [Seattle](https://research.porchandpaige.com/reports/2027-01/seattle/) | 2,702 | 537 | 174 | 1 | 175 |
+| [Atlanta](https://research.porchandpaige.com/reports/2027-01/atlanta/) | 1,249 | 415 | 46 | 2 | 48 |
 
 The January edition carries forward December observations for the other areas. Ask MCP for `list_cities` or check [live coverage](https://api.porchandpaige.com/v1/cities) before quoting an area count. [Find restaurant POI data and reproduce the blank-field analysis](https://research.porchandpaige.com/studies/restaurant-poi-data/).
 
@@ -50,11 +51,11 @@ The January edition carries forward December observations for the other areas. A
 
 [Explore New York City](https://research.porchandpaige.com/explore/?city=new-york-city) or [query NYC via REST](https://api.porchandpaige.com/v1/stats?city=nyc). The city sample includes 2,078 records without an identified independent site and 21 failed URL checks. Another 7,375 records remain unchecked. The 2,099 candidates are the initial sample for this city.
 
-The `greater-miami` sample excludes source IDs in `miami`. [Request both](https://api.porchandpaige.com/v1/stats?cities=miami,greater-miami) to cover all 2,690 records. Across the complete dataset, 52,938 records have at least one check and 7,951 qualify as candidates. [Inspect five observations](https://api.porchandpaige.com/v1/candidates?city=los-angeles&limit=5).
+The `greater-miami` sample excludes source IDs in `miami`. [Request both](https://api.porchandpaige.com/v1/stats?cities=miami,greater-miami) to cover all 2,690 records. Across the complete dataset, 53,353 records have at least one check and 7,999 qualify as candidates. [Inspect five observations](https://api.porchandpaige.com/v1/candidates?city=los-angeles&limit=5).
 
 ## Does a blank directory field mean a restaurant has no website?
 
-Porch & Paige found an independent website or chain coverage for **15,118 of 38,217** records with a blank website field (**39.6%**). The denominator includes 4,754 expired checks and 2,362 unchecked records. The remainder cannot be counted as restaurants without websites. Sample cutoffs range from 14 December 2026 to 2 January 2027.
+Porch & Paige found an independent website or chain coverage for **15,354 of 38,678** records with a blank website field (**39.7%**). The denominator includes 4,754 expired checks and 2,432 unchecked records. The remainder cannot be counted as restaurants without websites. Sample cutoffs range from 14 December 2026 to 2 January 2027.
 
 For Los Angeles, add 1,008 independent sites and 705 chain sites, then divide by 3,239 blank-field records to get **52.9%**. In San Francisco the same calculation gives **57.0%** (1,025 of 1,799).
 
@@ -62,7 +63,7 @@ To reproduce a percentage from [the data](site/data/2027-01/cities.json), divide
 
 ## What we measure
 
-The published sample covers 73,367 directory records in 23 areas in Brazil, Italy, Saudi Arabia, the UAE and the US. It describes the locations we observed. Directory coverage, unresolved matches and check dates vary by city.
+The published sample covers 74,616 directory records in 24 areas in Brazil, Italy, Saudi Arabia, the UAE and the US. It describes the locations we observed. Directory coverage, unresolved matches and check dates vary by city.
 
 1. Check the original directory sample against OpenStreetMap boundaries. This removes outlying records without adding locations outside the original sampling area. Riyadh uses the governorate polygon. Count each location ID once per city. Drop records removed from the source. For the blank-field analysis, use the last imported version of each original source ID and require that every recorded website field be empty.
 2. Take the latest observation at the cutoff. Check the listed URL, restaurant identity and chain coverage. Social profiles and delivery listings alone do not establish an independent website. Separate uncertain matches, excluded records, expired results and unchecked locations.
