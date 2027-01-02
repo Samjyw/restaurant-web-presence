@@ -199,8 +199,8 @@ test('REST and MCP restrict Arabic research to the requested year or month in al
    ['restaurantes Curitiba dezembro 2026',['2026-12-curitiba-pt-BR']],
    ['Dubai December 2026',['2026-12-dubai-en']],['Dubai December 2025',[]],
    ['Dubai 2026',['2026-12-dubai-en']],['Dubai 2026-01',[]],
-   ['تقرير دبي عن مواقع المطاعم',['current-dubai-ar',...december]],
-   ['دبي ١٢٠٢٥٠',['current-dubai-ar',...december]]
+   ['تقرير دبي عن مواقع المطاعم',['current-dubai-ar','2027-01-dubai-ar']],
+   ['دبي ١٢٠٢٥٠',['current-dubai-ar','2027-01-dubai-ar']]
  ];
  for(const [past,year,month,missing] of [['2025','2026','12','11'],['٢٠٢٥','٢٠٢٦','١٢','١١'],['۲۰۲۵','۲۰۲۶','۱۲','۱۱']]){
    for(const [y,expected] of [[past,[]],[year,december]]){
@@ -249,13 +249,13 @@ test('natural questions resolve aliases, localized reports and clear geographic 
    assert.equal(results[0]?.id,id,query);
    assert.deepEqual(unavailable,[],query);
  }
- for(const q of ['Portland, ME','Charleston, WV','Miami Beach restaurants','New York State restaurants with websites','Phoenix monthly','monthly report for Phoenix','restaurants in Boston','西雅图餐厅没有网站','phoenix restaurants without a website']){
+ for(const q of ['Portland, ME','Charleston, WV','Miami Beach restaurants','New York State restaurants with websites','Phoenix monthly','monthly report for Phoenix','restaurants in Boston, England','丹佛餐厅没有网站','phoenix restaurants without a website']){
    const {results,unavailable}=await researchQuery(q);
    assert.deepEqual(results,[],q);
    assert.ok(unavailable.length,q);
  }
- const mixed=await researchQuery('Compare Seattle and Portland restaurant websites');
- assert.deepEqual(mixed.unavailable,['seattle']);
+ const mixed=await researchQuery('Compare Denver and Portland restaurant websites');
+ assert.deepEqual(mixed.unavailable,['denver']);
  assert.ok(mixed.results.length&&mixed.results.every(r=>r.id.includes('portland')));
  assert.deepEqual((await researchQuery('Los Angeles 2025-01 monthly report')).results,[]);
  assert.deepEqual((await researchQuery('restaurants in LA in 2024')).results,[]);
@@ -264,6 +264,8 @@ test('natural questions resolve aliases, localized reports and clear geographic 
 });
 test('eight questions lead to an attributable study or guide on the public research host',async()=>{
  for(const [q,key] of [
+   ['poi data restaurants','study-poi'],
+   ['Restaurant points of interest dataset','study-poi'],
    ['Find restaurants without websites','guide-find'],
    ['How to check for broken restaurant websites','guide-broken'],
    ['Find businesses without websites using AI','guide-ai'],
@@ -286,6 +288,15 @@ test('eight questions lead to an attributable study or guide on the public resea
   assert.ok(read('index.html').includes('href="'+path.slice(1)+'"'));
   assert.equal(JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]).headline,paper.title);
  }
+});
+test('new samples, January reports and historical cutoffs stay distinct',async()=>{
+ for(const [name,slug] of [['芝加哥','chicago'],['费城','philadelphia'],['波士顿','boston'],['西雅图','seattle']]){
+  assert.equal((await researchQuery(name+'没有网站的餐厅')).results[0].id,'current-'+slug+'-en');
+  assert.equal((await researchQuery(slug+' monthly report')).results[0].id,'2027-01-'+slug+'-en');
+  assert.deepEqual((await researchQuery(slug+' December 2026')).results,[]);
+ }
+ assert.equal((await researchQuery('Dubai monthly report')).results[0].id,'2027-01-dubai-en');
+ assert.match(read('reports/2027-01/dubai/index.html'),/carries forward/);
 });
 test('city filters, date-specific evidence and candidate totals agree across interfaces',async()=>{
  for(const doc of docs.filter(d=>d.key.startsWith('current-'))){
@@ -314,7 +325,7 @@ test('New York City aliases resolve to one sample and preserve scope and dates',
  }
  for(const query of ['New York State','纽约州','ولاية نيويورك'])assert.deepEqual((await researchQuery(query)).results,[]);
  assert.deepEqual((await researchQuery('NYC 2025-12')).results,[]);
- assert.deepEqual((await researchQuery('NYC vs Seattle')).unavailable,['seattle']);
+ assert.deepEqual((await researchQuery('NYC vs Denver')).unavailable,['denver']);
 });
 
 test('NYC study, developer example and MCP agree with the published snapshot',async()=>{
@@ -374,4 +385,8 @@ test('page actions are limited to known pages, actions and research origin',asyn
  }
  assert.equal((await request(event,env,{method:'POST'})).status,404);
  assert.ok(points.slice(1).every(p=>p[1]==='other'&&p[2]==='invalid'));
+ for(const label of ['study-poi','city','report','guide-broken']){
+  assert.equal((await request('/events/'+label+'/porch',env,init)).status,204);
+  assert.deepEqual(points.at(-1),['web',label,'porch','unclassified']);
+ }
 });

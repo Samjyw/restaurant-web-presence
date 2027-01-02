@@ -27,7 +27,7 @@ async function init(){
    for(const c of sel){
     const n=k?c.states[k]:c.eligible;
     const tr=document.createElement('tr'),a=document.createElement('a');
-    a.href='../reports/'+c.as_of.slice(0,7)+'/'+c.city+'/';a.textContent=c.name;
+    a.href='../reports/'+data.as_of.slice(0,7)+'/'+c.city+'/';a.textContent=c.name;
     add(tr,'').append(a);add(tr,c.country);add(tr,c.total.toLocaleString('en-US'));add(tr,n.toLocaleString('en-US'));list.append(tr);
     rows.push([c.city,c.country,c.total,n,c.as_of])
    }

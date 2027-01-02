@@ -179,7 +179,7 @@ function citySlug(name){
 function requestedPlaces(query,lang,aliases){
  const covered=manifest.cities.map(c=>c.city);
  const matched=new Set(), unavailable=new Set();
- for(const name of ['西雅图','凤凰城','波士顿','芝加哥','奥斯汀','丹佛','圣地亚哥']){
+ for(const name of ['凤凰城','奥斯汀','丹佛','圣地亚哥']){
    if(query.includes(name))unavailable.add(name);
  }
  let text=query.replace(/纽约州|ولاية نيويورك/g,match=>{unavailable.add(match);return ' @ '})
@@ -190,6 +190,7 @@ function requestedPlaces(query,lang,aliases){
  }
  // Resolve longer names first. Explicitly distinguish common US namesakes.
  const regions={
+   chicago:['il|illinois'],seattle:['wa|washington'],boston:['ma|massachusetts','uk|lincolnshire|england'],philadelphia:['pa|pennsylvania','ms|mississippi'],
    portland:['oregon','me|maine'],charleston:['sc|south carolina','wv|west virginia|il|illinois'],
    miami:['fl|florida','beach|ok|oklahoma|oh|ohio'],savannah:['ga|georgia','tn|tennessee'],
    'new-orleans':['la|louisiana'],albuquerque:['nm|new mexico'],houston:['tx|texas'],
@@ -217,7 +218,7 @@ function requestedPlaces(query,lang,aliases){
  // Only report unmatched terms in location slots. In other contexts return a
  // general source instead of guessing that an arbitrary word names a city.
  const tokens=text.match(/@|[\p{L}]+/gu)??[];
- const boundary=/^(?:find|show|give|list|search|identify|which|what|is|no|me|ai|chatgpt|claude|agent|agents|arabian|italian|mexican|chinese|indian|seafood|best|top|newly|open|cafes?|adoption|analytics|statistics|restaurants?|businesses|by|for|with|without|vs|versus|and|or|in|have|do|does|that|which|using|where|during|from|to|compared|compares?|monthly|reports?|websites?|sites?|coverage|data|status|leads?|list|city|has|are|only|how|show|including|on|as|of|the|a|an|my|us|usa|united|california|texas|florida|oregon|italy|brazil|uae|saudi|small|local|free|all|other|any|your|our|this|each|different|cities|english|arabic|portuguese|italian|csv|json|api|mcp|google|social|directories|instagram|website|web|december|january|february|march|april|may|june|july|august|september|october|november)$/i;
+ const boundary=/^(?:poi|points?|interest|dataset|datasets|find|show|give|list|search|identify|which|what|is|no|me|ai|chatgpt|claude|agent|agents|arabian|italian|mexican|chinese|indian|seafood|best|top|newly|open|cafes?|adoption|analytics|statistics|restaurants?|businesses|by|for|with|without|vs|versus|and|or|in|have|do|does|that|which|using|where|during|from|to|compared|compares?|monthly|reports?|websites?|sites?|coverage|data|status|leads?|list|city|has|are|only|how|show|including|on|as|of|the|a|an|my|us|usa|united|california|texas|florida|oregon|italy|brazil|uae|saudi|small|local|free|all|other|any|your|our|this|each|different|cities|english|arabic|portuguese|italian|csv|json|api|mcp|google|social|directories|instagram|website|web|december|january|february|march|april|may|june|july|august|september|october|november)$/i;
  for(let i=0;i<tokens.length;i++){
    const token=tokens[i];
    if(token==='@'||boundary.test(token)||!/^[a-z]+$/i.test(token))continue;
@@ -239,6 +240,7 @@ function requestedPlaces(query,lang,aliases){
 }
 
 function topicKeys(q){
+ if(/\b(?:pois?|points? of interest)\b|兴趣点/.test(q))return ['study-poi','study-fields'];
  if(/dataset overview|overview of|总览/.test(q))return ['overview'];
  if(/methodology|how (?:do you|does .*?) (?:check|count)|研究方法|方法论|metodologia|منهجية/.test(q))return ['method','overview'];
  if(/broken|dead (?:links?|sites?)|failed (?:url|website)|失效|链接错误|non funzionante|quebrado/.test(q))return ['guide-broken','method'];
@@ -253,7 +255,7 @@ function topicKeys(q){
 function research(a){
  const q=String(a.query||'').toLowerCase().trim();check(q&&q.length<=512,'Use a research topic of up to 512 characters');
  const lang=/[\u0600-\u06ff]/.test(q)?'ar':/\b(ristoranti|sito|rapporto|italiano|italiana|ristorante|mensile|dati)\b/.test(q)?'it':/\b(restaurantes|relatório|português|brasil|pesquisa|dados|mensal)\b/.test(q)?'pt-BR':'en';
- const aliases={'纽约市':'new-york-city','纽约':'new-york-city','نيويورك':'new-york-city','旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
+ const aliases={'西雅图':'seattle','芝加哥':'chicago','费城':'philadelphia','波士顿':'boston','纽约市':'new-york-city','纽约':'new-york-city','نيويورك':'new-york-city','旧金山':'san-francisco','三藩市':'san-francisco','洛杉矶':'los-angeles','阿什维尔':'asheville','萨凡纳':'savannah','查尔斯顿':'charleston','迪拜':'dubai','阿布扎比':'abu-dhabi','阿尔伯克基':'albuquerque','休斯顿':'houston','波特兰':'portland','博洛尼亚':'bologna','维罗纳':'verona','新奥尔良':'new-orleans','库里蒂巴':'curitiba','贝洛奥里藏特':'belo-horizonte','利雅得':'riyadh','دبي':'dubai','أبوظبي':'abu-dhabi','أبو ظبي':'abu-dhabi','الرياض':'riyadh'};
  const {place,unavailable}=requestedPlaces(String(a.query).trim(),lang,aliases);
  // Normalize Arabic-Indic and Eastern Arabic-Indic digits only for date extraction.
  const dateQuery=q.replace(/[\u0660-\u0669\u06f0-\u06f9]/g,digit=>{
@@ -281,7 +283,7 @@ function research(a){
    if(!report){
      if(comparison)keys.push('study-california');
      const [topic]=topicKeys(q);
-     if(['guide-broken','study-fields','study-channels','guide-ai'].includes(topic))keys.push(topic);
+     if(['study-poi','guide-broken','study-fields','study-channels','guide-ai'].includes(topic))keys.push(topic);
    }
  }else if(!unavailable.length){
    const topical=topicKeys(q);
@@ -374,7 +376,7 @@ async function mcp(req,env,origin,metric){
  if(id===undefined){metric.operation='notification';metric.outcome='accepted';return new Response(null,{status:202})}
  if(['initialize','tools/list','ping'].includes(method))metric.operation=method;
  let result;
- if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.1.0',title:label,websiteUrl:base+'/'}};
+ if(method==='initialize')result={protocolVersion:['2025-11-25','2025-06-18','2025-03-26'].includes(params.protocolVersion)?params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'restaurant-web-presence',version:'1.3.0',title:label,websiteUrl:base+'/'}};
  else if(method==='tools/list')result={tools:env.RESEARCH_ONLY==='yes'?publicTools:tools};
  else if(method==='ping')result={};
  else if(method==='tools/call'){
@@ -404,7 +406,7 @@ export default {
    if(limiter&&!(await limiter.limit({key:req.headers.get('CF-Connecting-IP')||'anonymous'})).success)fail('Rate limited. Retry in 60 seconds.',429);
    if(path.startsWith('/events/')&&env.RESEARCH_ONLY==='yes'){
     metric.protocol='web';
-    const event=/^\/events\/(developers|guide-find|study-nyc)\/(github|porch|example_ok|explorer)$/.exec(path);
+    const event=/^\/events\/(developers|guide-find|study-nyc|study-poi|study-fields|study-channels|study-stats|study-california|guide-ai|guide-broken|city|report)\/(github|porch|example_ok|explorer)$/.exec(path);
     if(!event||req.method!=='POST'||o!==base||u.search)fail('Unknown path',404);
     metric.operation=event[1];metric.outcome=event[2];
     return new Response(null,{status:204,headers:h})
